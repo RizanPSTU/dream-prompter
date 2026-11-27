@@ -3,6 +3,7 @@ GIMP integration functions for Dream Prompter plugin
 Handles all GIMP-specific operations like creating images and layers
 """
 
+import math
 import os
 import tempfile
 
@@ -139,19 +140,20 @@ def create_new_image(pixbuf, prompt):
         return None
 
 
-def export_current_region_to_bytes(image):
+def export_current_region_to_bytes(image, min_pixels=0):
     """
     Export the current region to PNG bytes (selection if active, otherwise
     full image)
 
     Args:
         image (Gimp.Image): GIMP image to export
+        min_pixels (int): Scale the export up until it has this many pixels
 
     Returns:
         bytes: PNG image data, or None if failed
     """
     if not has_active_selection(image):
-        return export_gimp_image_to_bytes(image)
+        return export_gimp_image_to_bytes(image, min_pixels)
 
     duplicate = None
     temp_path = None
@@ -159,7 +161,7 @@ def export_current_region_to_bytes(image):
     try:
         bounds = get_selection_bounds(image)
         if not bounds:
-            return export_gimp_image_to_bytes(image)
+            return export_gimp_image_to_bytes(image, min_pixels)
 
         x, y, width, height = bounds
         duplicate = image.duplicate()
@@ -170,6 +172,7 @@ def export_current_region_to_bytes(image):
             return None
 
         duplicate.flatten()
+        _scale_up_to(duplicate, min_pixels)
 
         with tempfile.NamedTemporaryFile(
             suffix=".png", delete=False
@@ -205,12 +208,13 @@ def export_current_region_to_bytes(image):
                 pass
 
 
-def export_gimp_image_to_bytes(image):
+def export_gimp_image_to_bytes(image, min_pixels=0):
     """
     Export a GIMP image to PNG bytes
 
     Args:
         image (Gimp.Image): GIMP image to export
+        min_pixels (int): Scale the export up until it has this many pixels
 
     Returns:
         bytes: PNG image data, or None if failed
@@ -225,6 +229,7 @@ def export_gimp_image_to_bytes(image):
     try:
         duplicate = image.duplicate()
         duplicate.flatten()
+        _scale_up_to(duplicate, min_pixels)
 
         with tempfile.NamedTemporaryFile(
             suffix=".png", delete=False
@@ -323,6 +328,16 @@ def has_active_selection(image):
     except Exception as e:
         print(f"Error checking selection: {e}")
         return False
+
+
+def _scale_up_to(image, min_pixels):
+    """Upscale proportionally to at least min_pixels; results are scaled
+    back to the selection or canvas size when the layer is created."""
+    width, height = image.get_width(), image.get_height()
+    if width * height >= min_pixels:
+        return
+    factor = math.sqrt(min_pixels / (width * height))
+    image.scale(math.ceil(width * factor), math.ceil(height * factor))
 
 
 def _truncate_layer_name(name):

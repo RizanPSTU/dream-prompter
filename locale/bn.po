@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dream Prompter 1.7.0\n"
 "Report-Msgid-Bugs-To: quest@mac.com\n"
-"POT-Creation-Date: 2026-10-06 18:16-1000\n"
+"POT-Creation-Date: 2026-11-27 14:29+0600\n"
 "PO-Revision-Date: 2026-10-06 18:04-1000\n"
 "Last-Translator: Translation Team\n"
 "Language-Team: Bengali\n"
@@ -17,17 +17,17 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: dialog_gtk.py:742
+#: dialog_gtk.py:851
 #, python-brace-format
 msgid "({size:.0f} KiB)"
 msgstr "({size:.0f} KiB)"
 
-#: dialog_gtk.py:738
+#: dialog_gtk.py:847
 #, python-brace-format
 msgid "({size:.1f} MiB)"
 msgstr "({size:.1f} MiB)"
 
-#: dialog_threads.py:383 integrator.py:113
+#: dialog_threads.py:383 integrator.py:114
 msgid "AI Generated"
 msgstr "AI তৈরি"
 
@@ -41,23 +41,23 @@ msgstr "AI জেনেরেটেড {num}"
 msgid "AI Generated: {prompt}"
 msgstr "AI তৈরি: {prompt}"
 
-#: dialog_threads.py:317 integrator.py:339
+#: dialog_threads.py:317 integrator.py:354
 msgid "AI Layer"
 msgstr "AI লেয়ার"
 
-#: dialog_gtk.py:466
+#: dialog_gtk.py:581
 msgid "AI Model"
 msgstr "এআই মডেল"
 
-#: dialog_gtk.py:655
+#: dialog_gtk.py:764
 msgid "AI Prompt"
 msgstr "AI প্রম্পট"
 
-#: dream-prompter.py:44
-msgid "AI-powered image creation/editing with Replicate models"
-msgstr "Replicate মডেলের সাথে AI চালিত ছবি তৈরি/সম্পাদনা"
+#: dream-prompter.py:47
+msgid "AI-powered image creation/editing with Replicate and Venice AI models"
+msgstr "Replicate ও Venice AI মডেলের সাথে AI চালিত ছবি তৈরি/সম্পাদনা"
 
-#: api.py:68 dialog_threads.py:107 dialog_threads.py:145
+#: api.py:60 dialog_threads.py:107 dialog_threads.py:145
 msgid "API key is required"
 msgstr "API কী প্রয়োজন"
 
@@ -73,11 +73,11 @@ msgstr[1] "{count}টি স্তর যোগ করা হয়েছে"
 msgid "Adding layer {num}..."
 msgstr "স্তর {num} যোগ করা হচ্ছে..."
 
-#: dialog_gtk.py:312
+#: dialog_gtk.py:433
 msgid "Additional Images (Optional)"
 msgstr "অতিরিক্ত ছবি (ঐচ্ছিক)"
 
-#: dialog_events.py:238
+#: dialog_events.py:256
 msgid "All Files"
 msgstr "সব ফাইল"
 
@@ -86,6 +86,7 @@ msgstr "সব ফাইল"
 #: models/nano_banana.py:162 models/nano_banana_2.py:182
 #: models/nano_banana_pro.py:177 models/qwen_image.py:177
 #: models/seedream.py:176 models/stable_diffusion_large_turbo.py:177
+#: models/venice.py:140
 msgid "Aspect Ratio"
 msgstr "দিক অনুপাত"
 
@@ -95,6 +96,7 @@ msgstr "উত্পন্ন চিত্রের জন্য দিক অ�
 
 #: models/grok_imagine_image_2.py:180 models/nano_banana.py:163
 #: models/nano_banana_2.py:183 models/nano_banana_pro.py:178
+#: models/venice.py:141
 msgid "Aspect ratio of the generated image"
 msgstr "জেনারেট করা ছবির দিক অনুপাত"
 
@@ -115,15 +117,20 @@ msgstr "আরও ভালো ফলাফলের জন্য স্বয�
 msgid "Background"
 msgstr "পটভূমি"
 
-#: api.py:139
-msgid "Building Replicate edit request..."
-msgstr "Replicate সম্পাদনা অনুরোধ তৈরি করা হচ্ছে..."
+#: api.py:128
+#, python-brace-format
+msgid "Building {provider} edit request..."
+msgstr "{provider} সম্পাদনা অনুরোধ তৈরি করা হচ্ছে..."
 
-#: models/seedream.py:40
+#: models/seedream.py:40 models/venice.py:258
 msgid "ByteDance's flagship model for sharp 1K and 2K images"
 msgstr "তীক্ষ্ণ 1K এবং 2K ছবির জন্য ByteDance এর ফ্ল্যাগশিপ মডেল"
 
-#: dialog_events.py:220 dialog_gtk.py:410
+#: models/venice.py:267
+msgid "ByteDance's model with improved realism and text rendering, up to 4K"
+msgstr "উন্নত বাস্তবতা ও টেক্সট রেন্ডারিং সহ ByteDance এর মডেল, 4K পর্যন্ত"
+
+#: dialog_events.py:238 dialog_gtk.py:525
 msgid "Cancel"
 msgstr "বাতিল"
 
@@ -135,7 +142,7 @@ msgstr "বাতিল করা হচ্ছে..."
 msgid "Cfg"
 msgstr "Cfg"
 
-#: dialog_gtk.py:340
+#: dialog_gtk.py:461
 msgid "Clear selected files"
 msgstr "নির্বাচিত ফাইলগুলি সাফ করুন"
 
@@ -180,19 +187,19 @@ msgstr "ছবি '{image}' পড়া যায়নি।"
 msgid "Creating image {num}..."
 msgstr "ছবি {num} তৈরি করা হচ্ছে..."
 
-#: api.py:131
+#: api.py:120
 msgid "Current image or selection"
 msgstr "বর্তমান ছবি বা নির্বাচিত অংশ"
 
-#: models/qwen_image_edit_plus.py:198
+#: models/qwen_image_edit_plus.py:198 models/venice.py:199
 msgid "Disable Safety Checker"
 msgstr "নিরাপত্তা পরীক্ষক নিষ্ক্রিয় করুন"
 
-#: models/qwen_image_edit_plus.py:199
+#: models/qwen_image_edit_plus.py:199 models/venice.py:200
 msgid "Disable safety checker for generated images."
 msgstr "জেনারেট করা ছবির জন্য নিরাপত্তা পরীক্ষক অক্ষম করুন।"
 
-#: api.py:432
+#: api.py:508
 msgid "Downloading result..."
 msgstr "ফলাফল ডাউনলোড করা হচ্ছে..."
 
@@ -200,15 +207,19 @@ msgstr "ফলাফল ডাউনলোড করা হচ্ছে..."
 msgid "Dream Prompter - AI Image Creator/Editor"
 msgstr "Dream Prompter - AI ছবি তৈরিকারী/সম্পাদক"
 
-#: dream-prompter.py:58
+#: dream-prompter.py:64
 msgid "Dream Prompter..."
 msgstr "Dream Prompter..."
 
-#: dialog_gtk.py:520
+#: dialog_gtk.py:93
+msgid "Edit"
+msgstr "সম্পাদনা"
+
+#: dialog_gtk.py:629
 msgid "Edit Image"
 msgstr "ছবি সম্পাদনা করুন"
 
-#: dialog_events.py:131
+#: dialog_events.py:141
 msgid "Edit mode requires a selected layer"
 msgstr "সম্পাদনা মোডের জন্য একটি নির্বাচিত লেয়ার প্রয়োজন"
 
@@ -216,9 +227,10 @@ msgstr "সম্পাদনা মোডের জন্য একটি ন�
 msgid "Enable speed optimizations"
 msgstr "গতি অপ্টিমাইজেশন সক্ষম করুন"
 
-#: dialog_gtk.py:373
-msgid "Enter your Replicate API key"
-msgstr "আপনার Replicate API কী প্রবেশ করান"
+#: dialog_gtk.py:257
+#, python-brace-format
+msgid "Enter your {provider} API key"
+msgstr "আপনার {provider} API কী প্রবেশ করান"
 
 #: dialog_threads.py:361
 #, python-brace-format
@@ -230,7 +242,7 @@ msgstr "স্তর যোগ করতে ত্রুটি: {error}"
 msgid "Error creating images: {error}"
 msgstr "ছবি তৈরি করতে ত্রুটি: {error}"
 
-#: dream-prompter.py:103
+#: dream-prompter.py:109
 #, python-brace-format
 msgid "Error running Dream Prompter: {error}"
 msgstr "Dream Prompter চালানোতে ত্রুটি: {error}"
@@ -239,13 +251,17 @@ msgstr "Dream Prompter চালানোতে ত্রুটি: {error}"
 msgid "Expand Prompt"
 msgstr "প্রম্পট সম্প্রসারণ"
 
-#: api.py:448
+#: api.py:524
 msgid "Failed to convert any images from API response"
 msgstr "API প্রতিক্রিয়া থেকে ছবি রূপান্তর করতে ব্যর্থ"
 
-#: api.py:126
+#: api.py:115
 msgid "Failed to export current image"
 msgstr "বর্তমান ছবি রপ্তানি করতে ব্যর্থ"
+
+#: models/venice.py:284
+msgid "Fast, private image generation model"
+msgstr "দ্রুত, ব্যক্তিগত ছবি তৈরির মডেল"
 
 #: models/flux_pro.py:44
 msgid "Flux 2 Pro"
@@ -279,11 +295,19 @@ msgstr "GPT Image 2"
 msgid "GPT Image 2.5 Sunburst"
 msgstr "GPT Image 2.5 Sunburst"
 
-#: dialog_events.py:189 dialog_gtk.py:415
+#: dialog_gtk.py:91
+msgid "Generate"
+msgstr "তৈরি"
+
+#: dialog_gtk.py:89
+msgid "Generate + Edit"
+msgstr "তৈরি + সম্পাদনা"
+
+#: dialog_events.py:205 dialog_gtk.py:530
 msgid "Generate Edit"
 msgstr "সম্পাদনা তৈরি করুন"
 
-#: dialog_events.py:192 dialog_gtk.py:525
+#: dialog_events.py:208 dialog_gtk.py:634
 msgid "Generate Image"
 msgstr "ছবি তৈরি করুন"
 
@@ -294,9 +318,10 @@ msgid_plural "Generated {count} images"
 msgstr[0] "{count}টি ছবি জেনারেট করা হয়েছে"
 msgstr[1] "{count}টি ছবি জেনারেট করা হয়েছে"
 
-#: api.py:204
-msgid "Generating image with Replicate..."
-msgstr "Replicate দিয়ে ছবি তৈরি করা হচ্ছে..."
+#: api.py:194
+#, python-brace-format
+msgid "Generating image with {provider}..."
+msgstr "{provider} দিয়ে ছবি তৈরি করা হচ্ছে..."
 
 #: models/grok_imagine_image_2.py:214
 msgid ""
@@ -304,10 +329,10 @@ msgid ""
 "cheaper."
 msgstr "জেনারেশন গুণমান। Medium সেরা ফলাফল দেয়, low দ্রুত এবং সস্তা।"
 
-#: dialog_gtk.py:393
+#: dialog_gtk.py:260
 #, python-brace-format
-msgid "Get your API key from <a href=\"{url}\">Replicate</a>"
-msgstr "<a href=\"{url}\">Replicate</a> থেকে আপনার API কী নিন"
+msgid "Get your API key from <a href=\"{url}\">{provider}</a>"
+msgstr "<a href=\"{url}\">{provider}</a> থেকে আপনার API কী নিন"
 
 #: models/qwen_image_edit_plus.py:154
 msgid "Go Fast"
@@ -329,7 +354,7 @@ msgstr ""
 "কথোপকথনমূলক সম্পাদনা, মাল্টি-ইমেজ ফিউশন এবং চরিত্রের সামঞ্জস্য সহ Google এর দ্রুত "
 "ছবি তৈরি মডেল"
 
-#: models/nano_banana_pro.py:39
+#: models/nano_banana_pro.py:39 models/venice.py:212
 msgid "Google's state of the art image generation and editing model"
 msgstr "Google এর অত্যাধুনিক ছবি তৈরি এবং সম্পাদনা মডেল"
 
@@ -344,7 +369,7 @@ msgstr ""
 msgid "Grok Imagine Image 2"
 msgstr "Grok Imagine Image 2"
 
-#: models/flux_pro.py:230
+#: models/flux_pro.py:230 models/venice.py:148
 msgid "Height"
 msgstr "উচ্চতা"
 
@@ -354,11 +379,11 @@ msgid ""
 "multiple of 32."
 msgstr "টেক্সট-টু-ইমেজ মোডে উত্পন্ন চিত্রের উচ্চতা।"
 
-#: dialog_events.py:288
+#: dialog_events.py:306
 msgid "Hide API key"
 msgstr "API কী লুকান"
 
-#: models/flux_pro.py:39
+#: models/flux_pro.py:39 models/venice.py:277
 msgid "High-quality image generation and editing model"
 msgstr "চমৎকার চিত্র মানের সাথে টেক্সট-টু-ইমেজ মডেল"
 
@@ -393,11 +418,11 @@ msgstr "ছবি সার্চ"
 msgid "Image Size"
 msgstr "ছবির আকার"
 
-#: api.py:452
+#: api.py:528
 msgid "Image editing complete!"
 msgstr "ছবি সম্পাদনা সম্পূর্ণ!"
 
-#: api.py:454
+#: api.py:530
 msgid "Image generation complete!"
 msgstr "ছবি উৎপাদন সম্পূর্ণ!"
 
@@ -409,7 +434,7 @@ msgstr "ছবির রেজোলিউশন: 1K (~2 মেগাপিক�
 msgid "Imagen 4"
 msgstr "Imagen 4"
 
-#: dialog_events.py:148
+#: dialog_events.py:164
 msgid "Initializing API request..."
 msgstr "API অনুরোধ শুরু করা হচ্ছে..."
 
@@ -417,7 +442,7 @@ msgstr "API অনুরোধ শুরু করা হচ্ছে..."
 msgid "Input Fidelity"
 msgstr "ইনপুট বিশ্বস্ততা"
 
-#: api.py:330 api.py:348
+#: api.py:397
 msgid "Logs"
 msgstr "লগ"
 
@@ -439,11 +464,15 @@ msgid_plural "Maximum {max} reference images allowed."
 msgstr[0] "সর্বোচ্চ {max}টি রেফারেন্স ছবি অনুমোদিত।"
 msgstr[1] "সর্বোচ্চ {max}টি রেফারেন্স ছবি অনুমোদিত।"
 
-#: dialog_gtk.py:264
+#: dialog_gtk.py:48
+msgid "Model"
+msgstr "মডেল"
+
+#: dialog_gtk.py:385
 msgid "Model Settings"
 msgstr "মডেল সেটিংস"
 
-#: api.py:328 api.py:341
+#: api.py:395
 #, python-brace-format
 msgid "Model error: {error}"
 msgstr "মডেল ত্রুটি: {error}"
@@ -452,6 +481,10 @@ msgstr "মডেল ত্রুটি: {error}"
 #: models/gpt_image_2_5_sunburst.py:247
 msgid "Moderation"
 msgstr "মডারেশন"
+
+#: dialog_gtk.py:48
+msgid "Modes"
+msgstr "মোড"
 
 #: models/nano_banana.py:48
 msgid "Nano Banana (Gemini 2.5 Flash Image)"
@@ -473,7 +506,7 @@ msgstr "নেগেটিভ প্রম্পট"
 msgid "Negative prompt for generated image"
 msgstr "জেনারেট করা ছবির জন্য নেগেটিভ প্রম্পট"
 
-#: api.py:355
+#: api.py:304
 #, python-brace-format
 msgid "Network error: {error}"
 msgstr "নেটওয়ার্ক ত্রুটি: {error}"
@@ -482,15 +515,15 @@ msgstr "নেটওয়ার্ক ত্রুটি: {error}"
 msgid "No"
 msgstr "না"
 
-#: api.py:111
+#: api.py:97
 msgid "No GIMP image provided for editing"
 msgstr "সম্পাদনার জন্য কোনো GIMP ছবি প্রদান করা হয়নি"
 
-#: dialog_gtk.py:329 dialog_gtk.py:800
+#: dialog_gtk.py:450 dialog_gtk.py:909
 msgid "No additional images selected"
 msgstr "কোনো অতিরিক্ত ছবি নির্বাচিত হয়নি"
 
-#: dialog_events.py:264
+#: dialog_events.py:282
 #, python-brace-format
 msgid ""
 "No files were added. Already selected: {selected}; requested: {requested}; "
@@ -511,11 +544,11 @@ msgstr "API থেকে কোনো ছবির ডেটা পাওয়�
 msgid "No layer available for editing"
 msgstr "সম্পাদনার জন্য কোনো স্তর উপলব্ধ নেই"
 
-#: api.py:429
+#: api.py:505
 msgid "No output received from API"
 msgstr "API থেকে কোনো আউটপুট পাওয়া যায়নি"
 
-#: api.py:438
+#: api.py:514
 msgid "No valid image data in API response"
 msgstr "API প্রতিক্রিয়ায় কোনো বৈধ ছবির ডেটা নেই"
 
@@ -524,7 +557,7 @@ msgid "Not set"
 msgstr "সেট করা হয়নি"
 
 #: models/gpt_image.py:170 models/gpt_image_2.py:157
-#: models/gpt_image_2_5_sunburst.py:198
+#: models/gpt_image_2_5_sunburst.py:198 models/venice.py:190
 msgid "Number of Images"
 msgstr "ছবির সংখ্যা"
 
@@ -542,21 +575,21 @@ msgstr "OpenAI API কী"
 msgid "OpenAI's advanced image generation model"
 msgstr "OpenAI এর উন্নত ছবি তৈরি মডেল"
 
-#: models/gpt_image_2_5_sunburst.py:40
+#: models/gpt_image_2_5_sunburst.py:40 models/venice.py:230
 msgid ""
 "OpenAI's image generation and editing model with precise editing control"
 msgstr "নির্ভুল সম্পাদনা নিয়ন্ত্রণসহ OpenAI-এর ছবি তৈরি ও সম্পাদনার মডেল"
 
-#: models/gpt_image_2.py:38
+#: models/gpt_image_2.py:38 models/venice.py:220
 msgid "OpenAI's next generation image generation model"
 msgstr "OpenAI এর পরবর্তী প্রজন্মের ছবি তৈরি মডেল"
 
-#: dialog_gtk.py:513
+#: dialog_gtk.py:622
 msgid "Operation Mode"
 msgstr "অপারেশন মোড"
 
-#: api.py:120 api.py:141 api.py:157 api.py:206 api.py:218 api.py:318 api.py:324
-#: api.py:426 api.py:434
+#: api.py:109 api.py:133 api.py:152 api.py:199 api.py:214 api.py:385 api.py:391
+#: api.py:502 api.py:510
 msgid "Operation cancelled"
 msgstr "অপারেশন বাতিল হয়েছে"
 
@@ -581,21 +614,32 @@ msgstr "আউটপুট ফরম্যাট"
 msgid "Output Quality"
 msgstr "আউটপুট গুণমান"
 
-#: dialog_events.py:125
+#: dialog_events.py:135
 msgid "Please enter a prompt"
 msgstr "অনুগ্রহ করে একটি প্রম্পট প্রবেশ করান"
 
-#: dialog_events.py:121
-msgid "Please enter your Replicate API key"
-msgstr "অনুগ্রহ করে আপনার Replicate API কী প্রবেশ করান"
+#: dialog_events.py:128
+#, python-brace-format
+msgid "Please enter your {provider} API key"
+msgstr "অনুগ্রহ করে আপনার {provider} API কী প্রবেশ করান"
 
-#: api.py:118
-msgid "Preparing current image for Replicate..."
-msgstr "Replicate এর জন্য বর্তমান ছবি প্রস্তুত করা হচ্ছে..."
+#: api.py:104
+#, python-brace-format
+msgid "Preparing current image for {provider}..."
+msgstr "{provider} এর জন্য বর্তমান ছবি প্রস্তুত করা হচ্ছে..."
 
-#: api.py:424
-msgid "Processing Replicate response..."
-msgstr "Replicate প্রতিক্রিয়া প্রক্রিয়া করা হচ্ছে..."
+#: dialog_gtk.py:48
+msgid "Price"
+msgstr "মূল্য"
+
+#: models/venice.py:290
+msgid "Private, low-cost image editing model"
+msgstr "ব্যক্তিগত, কম খরচের ছবি সম্পাদনা মডেল"
+
+#: api.py:497
+#, python-brace-format
+msgid "Processing {provider} response..."
+msgstr "{provider} প্রতিক্রিয়া প্রক্রিয়া করা হচ্ছে..."
 
 #: models/stable_diffusion_large_turbo.py:207
 msgid "Prompt Strength"
@@ -611,6 +655,7 @@ msgstr "প্রম্পট শক্তি (বা ডিনয়েজি�
 
 #: models/gpt_image.py:180 models/gpt_image_2.py:167
 #: models/gpt_image_2_5_sunburst.py:208 models/grok_imagine_image_2.py:212
+#: models/venice.py:179
 msgid "Quality"
 msgstr "গুণমান"
 
@@ -638,7 +683,7 @@ msgstr "Qwen Image Edit 2511"
 msgid "Qwen's advanced image editing model"
 msgstr "Qwen এর উন্নত ছবি সম্পাদনা মডেল"
 
-#: models/qwen_image.py:41
+#: models/qwen_image.py:41 models/venice.py:251
 msgid "Qwen's next-generation model with enhanced text rendering"
 msgstr "উন্নত টেক্সট রেন্ডারিং সহ Qwen এর পরবর্তী প্রজন্মের মডেল"
 
@@ -646,29 +691,30 @@ msgstr "উন্নত টেক্সট রেন্ডারিং সহ Qw
 msgid "Random seed for reproducible results (-1 = random)"
 msgstr "পুনরুৎপাদনযোগ্য ফলাফলের জন্য র্যান্ডম বীজ (-1 = এলোমেলো)"
 
-#: dialog_gtk.py:704
+#: dialog_gtk.py:48
+msgid "Rating"
+msgstr "রেটিং"
+
+#: dialog_gtk.py:67
+#, python-brace-format
+msgid ""
+"Rating: arena.ai score ({date}), higher is better. Price: USD per image at "
+"default settings. Both are for the current operation mode."
+msgstr ""
+"রেটিং: arena.ai স্কোর ({date}), যত বেশি তত ভালো। মূল্য: ডিফল্ট সেটিংসে প্রতি "
+"ছবিতে USD। দুটিই বর্তমান অপারেশন মোডের জন্য।"
+
+#: dialog_gtk.py:813
 msgid "Ready"
 msgstr "প্রস্তুত"
 
-#: dialog_events.py:366
+#: dialog_events.py:384
 msgid "Remove the selected reference images to continue."
 msgstr "চালিয়ে যেতে নির্বাচিত রেফারেন্স ছবিগুলি সরিয়ে দিন।"
 
-#: dialog_gtk.py:364
-msgid "Replicate API Key"
-msgstr "Replicate API কী"
-
-#: api.py:352
-#, python-brace-format
-msgid "Replicate API error: {error}"
-msgstr "Replicate API ত্রুটি: {error}"
-
-#: api.py:64 api.py:107 api.py:196
-msgid "Replicate API not available. Please install replicate"
-msgstr "Replicate API উপলব্ধ নেই। অনুগ্রহ করে replicate ইনস্টল করুন"
-
 #: models/flux_pro.py:198 models/grok_imagine_image_2.py:203
 #: models/nano_banana_2.py:170 models/nano_banana_pro.py:168
+#: models/venice.py:167
 msgid "Resolution"
 msgstr "রেজোলিউশন"
 
@@ -679,6 +725,7 @@ msgid ""
 msgstr "মেগাপিক্সেলে রেজোলিউশন। 4 MP পর্যন্ত সম্ভব, তবে 2 MP বা তার কম প্রস্তাবিত।"
 
 #: models/grok_imagine_image_2.py:204 models/nano_banana_pro.py:169
+#: models/venice.py:168
 msgid "Resolution of the generated image"
 msgstr "জেনারেট করা ছবির রেজোলিউশন"
 
@@ -710,32 +757,34 @@ msgstr "সিড"
 msgid "Seedream 5 Pro"
 msgstr "Seedream 5 Pro"
 
-#: dialog_events.py:221
+#: dialog_events.py:239
 msgid "Select"
 msgstr "নির্বাচন করুন"
 
-#: dialog_gtk.py:321
+#: dialog_gtk.py:442
 msgid "Select Images..."
 msgstr "ছবি নির্বাচন করুন..."
 
-#: dialog_events.py:215
+#: dialog_events.py:233
 msgid "Select Reference Images"
 msgstr "রেফারেন্স ছবি নির্বাচন করুন"
 
-#: dialog_events.py:350
+#: dialog_events.py:368
 #, python-brace-format
 msgid "Select up to {max} additional image"
 msgid_plural "Select up to {max} additional images"
 msgstr[0] "সর্বোচ্চ {max}টি অতিরিক্ত ছবি নির্বাচন করুন"
 msgstr[1] "সর্বোচ্চ {max}টি অতিরিক্ত ছবি নির্বাচন করুন"
 
-#: api.py:155
-msgid "Sending edit request to Replicate..."
-msgstr "Replicate এ সম্পাদনা অনুরোধ পাঠানো হচ্ছে..."
+#: api.py:147
+#, python-brace-format
+msgid "Sending edit request to {provider}..."
+msgstr "{provider} এ সম্পাদনা অনুরোধ পাঠানো হচ্ছে..."
 
-#: api.py:216
-msgid "Sending request to Replicate..."
-msgstr "Replicate এ অনুরোধ পাঠানো হচ্ছে..."
+#: api.py:209
+#, python-brace-format
+msgid "Sending request to {provider}..."
+msgstr "{provider} এ অনুরোধ পাঠানো হচ্ছে..."
 
 #: models/flux_pro.py:258 models/qwen_image.py:227
 #: models/stable_diffusion_large_turbo.py:219
@@ -750,11 +799,11 @@ msgstr "পটভূমির মোড সেট করুন"
 msgid "Set whether the background is transparent or opaque"
 msgstr "পটভূমি স্বচ্ছ বা অস্বচ্ছ কিনা সেট করুন"
 
-#: dialog_events.py:295
+#: dialog_events.py:313
 msgid "Show API key"
 msgstr "API কী দেখান"
 
-#: dialog_gtk.py:385
+#: dialog_gtk.py:503
 msgid "Show/Hide API key"
 msgstr "API কী দেখান/লুকান"
 
@@ -766,7 +815,7 @@ msgstr "Stability AI এর উচ্চ রেজোলিউশন ছবি �
 msgid "Stable Diffusion 3.5 Large Turbo"
 msgstr "Stable Diffusion 3.5 Large Turbo"
 
-#: dialog_events.py:231
+#: dialog_events.py:249
 #, python-brace-format
 msgid "Supported Images ({formats})"
 msgstr "সমর্থিত ছবি ({formats})"
@@ -775,7 +824,7 @@ msgstr "সমর্থিত ছবি ({formats})"
 msgid "The aspect ratio of the generated image"
 msgstr "জেনারেট করা ছবির দিক অনুপাত"
 
-#: models/gpt_image.py:181 models/gpt_image_2.py:168
+#: models/gpt_image.py:181 models/gpt_image_2.py:168 models/venice.py:180
 msgid "The quality of the generated image"
 msgstr "জেনারেট করা ছবির গুণমান"
 
@@ -783,28 +832,29 @@ msgstr "জেনারেট করা ছবির গুণমান"
 msgid "The selected model does not support this operation."
 msgstr "নির্বাচিত মডেল এই কাজটি সমর্থন করে না।"
 
-#: dialog_events.py:355 image_validation.py:50
+#: dialog_events.py:373 image_validation.py:50
 msgid "This model accepts no additional images in edit mode."
 msgstr "এই মডেলটি সম্পাদনা মোডে অতিরিক্ত ছবি গ্রহণ করে না।"
 
-#: dialog_events.py:357 image_validation.py:52
+#: dialog_events.py:375 image_validation.py:52
 msgid "This model does not support reference images"
 msgstr "এই মডেল রেফারেন্স ছবি সমর্থন করে না"
 
-#: dream-prompter.py:46
+#: dream-prompter.py:51
 msgid ""
 "Transform existing images or generate new images using advanced AI models "
-"from Replicate with natural language prompts. Choose from multiple models "
-"including Flux 2 Pro, GPT Image 1.5, GPT Image 2, GPT Image 2.5 Sunburst, "
-"Grok Imagine Image 2, Imagen 4, Nano Banana, Nano Banana 2, Nano Banana Pro, "
-"Qwen Image 2 Pro, Qwen Image Edit 2511, Seedream 5 Pro, and Stable Diffusion "
-"3.5 Large Turbo."
+"from Replicate and Venice AI with natural language prompts. Choose from "
+"multiple models including Flux 2 Pro, GPT Image 1.5, GPT Image 2, GPT Image "
+"2.5 Sunburst, Grok Imagine Image 2, Imagen 4, Nano Banana, Nano Banana 2, "
+"Nano Banana Pro, Qwen Image 2 Pro, Qwen Image Edit 2511, Seedream 5 Pro, and "
+"Stable Diffusion 3.5 Large Turbo."
 msgstr ""
-"প্রাকৃতিক ভাষার প্রম্পট দিয়ে Replicate এর উন্নত AI মডেল ব্যবহার করে বিদ্যমান ছবি "
-"রূপান্তর করুন বা নতুন ছবি তৈরি করুন। Flux 2 Pro, GPT Image 1.5, GPT Image 2, GPT "
-"Image 2.5 Sunburst, Grok Imagine Image 2, Imagen 4, Nano Banana, Nano Banana "
-"2, Nano Banana Pro, Qwen Image 2 Pro, Qwen Image Edit 2511, Seedream 5 Pro "
-"এবং Stable Diffusion 3.5 Large Turbo সহ একাধিক মডেল থেকে বেছে নিন।"
+"প্রাকৃতিক ভাষার প্রম্পট দিয়ে Replicate ও Venice AI এর উন্নত AI মডেল ব্যবহার করে "
+"বিদ্যমান ছবি রূপান্তর করুন বা নতুন ছবি তৈরি করুন। Flux 2 Pro, GPT Image 1.5, GPT "
+"Image 2, GPT Image 2.5 Sunburst, Grok Imagine Image 2, Imagen 4, Nano "
+"Banana, Nano Banana 2, Nano Banana Pro, Qwen Image 2 Pro, Qwen Image Edit "
+"2511, Seedream 5 Pro এবং Stable Diffusion 3.5 Large Turbo সহ একাধিক মডেল "
+"থেকে বেছে নিন।"
 
 #: dialog_threads.py:228
 #, python-brace-format
@@ -816,7 +866,7 @@ msgstr "ছবি সম্পাদনার সময় অপ্রত্য
 msgid "Unexpected error during image generation: {error}"
 msgstr "ছবি তৈরির সময় অপ্রত্যাশিত ত্রুটি: {error}"
 
-#: api.py:170 api.py:229
+#: api.py:165 api.py:225
 #, python-brace-format
 msgid "Unexpected error: {error}"
 msgstr "অপ্রত্যাশিত ত্রুটি: {error}"
@@ -848,7 +898,7 @@ msgstr ""
 msgid "User ID"
 msgstr "ব্যবহারকারী ID"
 
-#: api.py:312
+#: api.py:379
 msgid "Waiting for Replicate..."
 msgstr "Replicate এর জন্য অপেক্ষা করা হচ্ছে..."
 
@@ -856,7 +906,7 @@ msgstr "Replicate এর জন্য অপেক্ষা করা হচ্�
 msgid "What you do not want to see in the image"
 msgstr "আপনি ছবিতে যা দেখতে চান না"
 
-#: models/flux_pro.py:216
+#: models/flux_pro.py:216 models/venice.py:148
 msgid "Width"
 msgstr "প্রস্থ"
 
@@ -875,11 +925,11 @@ msgstr "হ্যাঁ"
 msgid "Your OpenAI API key (optional - uses proxy if not provided)"
 msgstr "আপনার OpenAI API কী (ঐচ্ছিক - প্রদান না করলে প্রক্সি ব্যবহার করে)"
 
-#: models/grok_imagine_image_2.py:41
+#: models/grok_imagine_image_2.py:41 models/venice.py:241
 msgid "xAI's general-purpose image generation and editing model"
 msgstr "xAI এর সাধারণ-উদ্দেশ্য ছবি তৈরি এবং সম্পাদনা মডেল"
 
-#: dialog_gtk.py:813
+#: dialog_gtk.py:922
 #, python-brace-format
 msgid "{count} image selected"
 msgid_plural "{count} images selected"
@@ -891,7 +941,17 @@ msgstr[1] "{count}টি ছবি নির্বাচিত"
 msgid "{original} (AI Edit: {prompt})"
 msgstr "{original} (AI সম্পাদনা: {prompt})"
 
-#: dialog_gtk.py:735
+#: dialog_gtk.py:254
+#, python-brace-format
+msgid "{provider} API Key"
+msgstr "{provider} API কী"
+
+#: api.py:300
+#, python-brace-format
+msgid "{provider} API error: {error}"
+msgstr "{provider} API ত্রুটি: {error}"
+
+#: dialog_gtk.py:844
 #, python-brace-format
 msgid "⚠️ ({size:.1f} MiB - Max Size Exceeded)"
 msgstr "⚠️ ({size:.1f} MiB - সর্বোচ্চ আকার অতিক্রান্ত)"
@@ -907,3 +967,6 @@ msgstr "⚠️ ({size:.1f} MiB - সর্বোচ্চ আকার অতি
 #~ msgid_plural "Reduced to {max} reference images for edit mode"
 #~ msgstr[0] "সম্পাদনা মোডের জন্য {max}টি রেফারেন্স ছবিতে কমানো হয়েছে"
 #~ msgstr[1] "সম্পাদনা মোডের জন্য {max}টি রেফারেন্স ছবিতে কমানো হয়েছে"
+
+#~ msgid "Replicate API not available. Please install replicate"
+#~ msgstr "Replicate API উপলব্ধ নেই। অনুগ্রহ করে replicate ইনস্টল করুন"

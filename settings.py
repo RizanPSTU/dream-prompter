@@ -27,6 +27,7 @@ DEFAULT_API_KEY_VISIBLE = False
 
 DEFAULT_SETTINGS: SettingsDict = {
     "api_key": "",
+    "venice_api_key": "",
     "mode": DEFAULT_MODE,
     "prompt": "",
     "api_key_visible": DEFAULT_API_KEY_VISIBLE,
@@ -173,8 +174,9 @@ def store_settings(
     api_key_visible: bool,
     model: str = "",
     model_settings: dict[str, dict[str, Any]] | None = None,
+    venice_api_key: str | None = None,
 ) -> None:
-    """Store settings to config file"""
+    """Store settings to config file; None keeps the stored Venice key"""
     if mode not in ("edit", "generate"):
         raise ValueError(f"Invalid mode: {mode}. Must be 'edit' or 'generate'")
 
@@ -189,6 +191,7 @@ def store_settings(
             existing_model_settings.update(model_settings)
 
         settings = {
+            **existing_settings,
             "api_key": api_key,
             "mode": mode,
             "prompt": prompt,
@@ -196,6 +199,8 @@ def store_settings(
             "model": model,
             "model_settings": existing_model_settings,
         }
+        if venice_api_key is not None:
+            settings["venice_api_key"] = venice_api_key
 
         config_file = get_config_file()
 

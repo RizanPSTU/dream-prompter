@@ -1,13 +1,18 @@
 """
-Replicate API integration for Dream Prompter plugin.
+Image API integration for Dream Prompter plugin.
 
-This module provides the ReplicateAPI class for communicating with Replicate's
-API to perform image generation and editing operations using various AI models.
+This module provides the ReplicateAPI class, which runs image generation and
+editing on the selected model's provider: Replicate or Venice AI.
 """
 
+import base64
 import io
+import json
+import mimetypes
 import time
+import urllib.error
 import urllib.request
+import uuid
 from collections.abc import Callable
 from contextlib import ExitStack, contextmanager
 
@@ -21,54 +26,40 @@ from image_validation import (
     validate_image,
     validate_request,
 )
+from models import VENICE
 from models.factory import get_default_model, get_model_by_name
 from settings import get_model_settings
 
 DOWNLOAD_TIMEOUT_SECONDS = 60
+REPLICATE_API_URL = "https://api.replicate.com/v1/"
+REPLICATE_POLL_SECONDS = 0.5
+VENICE_API_URL = "https://api.venice.ai/api/v1/image/"
+VENICE_TIMEOUT_SECONDS = 300
 PROGRESS_COMPLETE = 1.0
 PROGRESS_DOWNLOAD = 0.9
 PROGRESS_PREPARE = 0.1
 PROGRESS_PROCESS = 0.7
 PROGRESS_UPLOAD = 0.5
 
-try:
-    import httpx
-    from replicate.client import Client
-    from replicate.exceptions import ModelError, ReplicateError
-
-    REPLICATE_AVAILABLE = True
-except ImportError:
-    REPLICATE_AVAILABLE = False
-    print(
-        "Warning: replicate package not installed. Run: pip install replicate"
-    )
-
 
 class ReplicateAPI:
-    """Handles Replicate API communication for image generation and editing."""
+    """Runs image generation and editing on the model's provider."""
 
     def __init__(self, api_key: str, model_name: str | None = None) -> None:
         """
-        Initialize the Replicate API client.
+        Initialize the API client for the model's provider.
 
         Args:
-            api_key: Replicate API key from user settings
+            api_key: API key for the model's provider
             model_name: Model to use (defaults to default model)
 
         Raises:
-            ImportError: If Replicate API is not available
             ValueError: If API key is invalid or model not found
         """
-        if not REPLICATE_AVAILABLE:
-            raise ImportError(
-                _("Replicate API not available. Please install replicate")
-            )
-
         if not api_key or not api_key.strip():
             raise ValueError(_("API key is required"))
 
         self.api_key = api_key.strip()
-        self.client = Client(api_token=self.api_key)
 
         if model_name:
             model = get_model_by_name(model_name)
@@ -102,11 +93,6 @@ class ReplicateAPI:
             - If failed: (None, error_message)
             - If cancelled: (None, "Operation cancelled")
         """
-        if not self.client:
-            return None, _(
-                "Replicate API not available. Please install replicate"
-            )
-
         if not image:
             return None, _("No GIMP image provided for editing")
 
@@ -115,12 +101,15 @@ class ReplicateAPI:
             reference_images = list(reference_images or [])
             validate_request(self.model, "edit", len(reference_images))
             if progress_callback and not progress_callback(
-                _("Preparing current image for Replicate..."), PROGRESS_PREPARE
+                _("Preparing current image for {provider}...").format(
+                    provider=self.model.provider.name
+                ),
+                PROGRESS_PREPARE,
             ):
                 return None, _("Operation cancelled")
 
             current_image_data = integrator.export_current_region_to_bytes(
-                image
+                image, self.model.provider.min_edit_pixels
             )
             if not current_image_data:
                 return None, _("Failed to export current image")
@@ -136,7 +125,10 @@ class ReplicateAPI:
                 io.BytesIO(current_image_data) as main_image,
             ):
                 if progress_callback and not progress_callback(
-                    _("Building Replicate edit request..."), PROGRESS_UPLOAD
+                    _("Building {provider} edit request...").format(
+                        provider=self.model.provider.name
+                    ),
+                    PROGRESS_UPLOAD,
                 ):
                     return None, _("Operation cancelled")
 
@@ -152,7 +144,10 @@ class ReplicateAPI:
                 )
 
                 if progress_callback and not progress_callback(
-                    _("Sending edit request to Replicate..."), PROGRESS_PROCESS
+                    _("Sending edit request to {provider}...").format(
+                        provider=self.model.provider.name
+                    ),
+                    PROGRESS_PROCESS,
                 ):
                     return None, _("Operation cancelled")
 
@@ -191,17 +186,15 @@ class ReplicateAPI:
             - If failed: (None, error_message)
             - If cancelled: (None, "Operation cancelled")
         """
-        if not self.client:
-            return None, _(
-                "Replicate API not available. Please install replicate"
-            )
-
         try:
             reference_images = list(reference_images or [])
             validate_request(self.model, "generate", len(reference_images))
             with self._prepare_reference_images(reference_images) as ref_files:
                 if progress_callback and not progress_callback(
-                    _("Generating image with Replicate..."), PROGRESS_PREPARE
+                    _("Generating image with {provider}...").format(
+                        provider=self.model.provider.name
+                    ),
+                    PROGRESS_PREPARE,
                 ):
                     return None, _("Operation cancelled")
 
@@ -213,7 +206,10 @@ class ReplicateAPI:
                 )
 
                 if progress_callback and not progress_callback(
-                    _("Sending request to Replicate..."), PROGRESS_PROCESS
+                    _("Sending request to {provider}...").format(
+                        provider=self.model.provider.name
+                    ),
+                    PROGRESS_PROCESS,
                 ):
                     return None, _("Operation cancelled")
 
@@ -273,86 +269,163 @@ class ReplicateAPI:
         progress_callback: Callable[[str, float | None], bool] | None = None,
     ) -> object | str:
         """
+        Run the request on the model's provider over HTTPS.
+
+        Plain urllib keeps the plugin free of extra packages: GIMP's
+        bundled Python may refuse to load compiled ones.
+
+        Args:
+            model_input: Input parameters for the model
+            progress_callback: Progress callback function; returning
+                False cancels a running Replicate prediction
+
+        Returns:
+            Image bytes or URLs, or an error message string
+        """
+        try:
+            if self.model.provider is VENICE:
+                return self._run_venice(model_input)
+            return self._run_replicate(model_input, progress_callback)
+        except urllib.error.HTTPError as e:
+            try:
+                error = json.loads(e.read())
+                # Replicate explains in "detail", Venice in "error" plus
+                # an "issues" list for validation errors
+                detail = error.get("detail") or error["error"]
+                issues = [issue["message"] for issue in error.get("issues", [])]
+                if issues:
+                    detail += ": " + "; ".join(issues)
+            except Exception:
+                detail = e.reason
+            return _("{provider} API error: {error}").format(
+                provider=self.model.provider.name, error=f"{e.code} {detail}"
+            )
+        except OSError as e:
+            return _("Network error: {error}").format(error=str(e))
+
+    def _encode_files(self, value):
+        """Swap file inputs for data URIs or uploaded file URLs, as the
+        Replicate SDK did; the MIME type comes from the upload name."""
+        if isinstance(value, list):
+            return [self._encode_files(item) for item in value]
+        if not hasattr(value, "read"):
+            return value
+
+        data = value.read()
+        mime = mimetypes.guess_type(value.name)[0] or "application/octet-stream"
+        if self.model.file_encoding_strategy == "base64":
+            return f"data:{mime};base64,{base64.b64encode(data).decode()}"
+
+        boundary = uuid.uuid4().hex
+        extension = mimetypes.guess_extension(mime) or ""
+        head = (
+            f"--{boundary}\r\n"
+            'Content-Disposition: form-data; name="content"; '
+            f'filename="image{extension}"\r\n'
+            f"Content-Type: {mime}\r\n\r\n"
+        )
+        upload = self._request(
+            REPLICATE_API_URL + "files",
+            head.encode() + data + f"\r\n--{boundary}--\r\n".encode(),
+            f"multipart/form-data; boundary={boundary}",
+        )
+        return json.loads(upload)["urls"]["get"]
+
+    def _request(
+        self,
+        url: str,
+        data: bytes | None = None,
+        content_type: str = "application/json",
+        timeout: float = DOWNLOAD_TIMEOUT_SECONDS,
+    ) -> bytes:
+        """GET, or POST when data is given, authenticated with the key"""
+        request = urllib.request.Request(
+            url,
+            data=data,
+            headers={
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": content_type,
+                # The default Python agent can be blocked by CDNs
+                "User-Agent": "dream-prompter",
+            },
+        )
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.read()
+
+    def _run_replicate(
+        self,
+        model_input: dict,
+        progress_callback: Callable[[str, float | None], bool] | None,
+    ) -> object | str:
+        """
         Create a prediction and poll it until it completes.
 
         Polling with short requests instead of one long blocking call
         avoids the HTTP read timeout on slow generations and lets the
         user cancel a running prediction between polls.
-
-        Args:
-            model_input: Input parameters for the model
-            progress_callback: Progress callback function; returning
-                False cancels the prediction on Replicate
-
-        Returns:
-            API response output or error message string
         """
-        try:
-            strategy = self.model.file_encoding_strategy
-            if strategy:
-                prediction = self.client.models.predictions.create(
-                    model=self.model.name,
-                    input=model_input,
-                    wait=False,
-                    file_encoding_strategy=strategy,
-                )
-            else:
-                prediction = self.client.models.predictions.create(
-                    model=self.model.name,
-                    input=model_input,
-                    wait=False,
-                )
+        model_input = {
+            key: self._encode_files(value) for key, value in model_input.items()
+        }
+        prediction = json.loads(
+            self._request(
+                f"{REPLICATE_API_URL}models/{self.model.name}/predictions",
+                json.dumps({"input": model_input}).encode(),
+            )
+        )
 
-            while prediction.status not in (
-                "succeeded",
-                "failed",
-                "canceled",
+        while prediction["status"] not in ("succeeded", "failed", "canceled"):
+            if progress_callback and not progress_callback(
+                _("Waiting for Replicate..."), PROGRESS_PROCESS
             ):
-                if progress_callback and not progress_callback(
-                    _("Waiting for Replicate..."), PROGRESS_PROCESS
-                ):
-                    try:
-                        prediction.cancel()
-                    except Exception as e:
-                        print(f"Error cancelling prediction: {e}")
-                    return _("Operation cancelled")
-
-                time.sleep(self.client.poll_interval)
-                prediction.reload()
-
-            if prediction.status == "canceled":
+                try:
+                    self._request(prediction["urls"]["cancel"], b"")
+                except OSError as e:
+                    print(f"Error cancelling prediction: {e}")
                 return _("Operation cancelled")
 
-            if prediction.status == "failed":
-                error_detail = str(prediction.error or "prediction failed")
-                error_msg = _("Model error: {error}").format(error=error_detail)
-                if prediction.logs:
-                    error_msg += f"\n{_('Logs')}: {prediction.logs}"
-                return error_msg
+            time.sleep(REPLICATE_POLL_SECONDS)
+            prediction = json.loads(self._request(prediction["urls"]["get"]))
 
-            if isinstance(prediction.output, str):
-                # Callers treat string results as error messages, so a
-                # bare URL output must be wrapped in a list
-                return [prediction.output]
+        if prediction["status"] == "canceled":
+            return _("Operation cancelled")
 
-            return prediction.output
-
-        except ModelError as e:
-            error_msg = _("Model error: {error}").format(error=str(e))
-            if (
-                hasattr(e, "prediction")
-                and e.prediction
-                and hasattr(e.prediction, "logs")
-                and e.prediction.logs
-            ):
-                error_msg += f"\n{_('Logs')}: {e.prediction.logs}"
+        if prediction["status"] == "failed":
+            error_detail = str(prediction.get("error") or "prediction failed")
+            error_msg = _("Model error: {error}").format(error=error_detail)
+            if prediction.get("logs"):
+                error_msg += f"\n{_('Logs')}: {prediction['logs']}"
             return error_msg
 
-        except ReplicateError as e:
-            return _("Replicate API error: {error}").format(error=str(e))
+        output = prediction.get("output")
+        if isinstance(output, str):
+            # Callers treat string results as error messages, so a
+            # bare URL output must be wrapped in a list
+            return [output]
+        return output
 
-        except httpx.HTTPError as e:
-            return _("Network error: {error}").format(error=str(e))
+    def _run_venice(self, model_input: dict) -> list[bytes]:
+        """
+        Send one synchronous Venice request.
+
+        Only /image/edit takes a source `image`; it answers with raw image
+        bytes, while /image/generate answers with base64 JSON images.
+        """
+        # ponytail: no job to poll or cancel, so a cancel takes effect
+        # after Venice responds; switch to async if Venice adds jobs
+        body = dict(model_input)
+        endpoint = "generate"
+        if "image" in body:
+            endpoint = "edit"
+            body["image"] = base64.b64encode(body["image"].read()).decode()
+        data = self._request(
+            VENICE_API_URL + endpoint,
+            json.dumps(body).encode(),
+            timeout=VENICE_TIMEOUT_SECONDS,
+        )
+        if endpoint == "edit":
+            return [data]
+        return [base64.b64decode(image) for image in json.loads(data)["images"]]
 
     @contextmanager
     def _prepare_reference_images(self, reference_images: list[str] | None):
@@ -421,7 +494,10 @@ class ReplicateAPI:
             Tuple of (pixbufs, error_message)
         """
         if progress_callback and not progress_callback(
-            _("Processing Replicate response..."), PROGRESS_DOWNLOAD
+            _("Processing {provider} response...").format(
+                provider=self.model.provider.name
+            ),
+            PROGRESS_DOWNLOAD,
         ):
             return None, _("Operation cancelled")
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dream Prompter 1.7.0\n"
 "Report-Msgid-Bugs-To: quest@mac.com\n"
-"POT-Creation-Date: 2026-10-06 18:16-1000\n"
+"POT-Creation-Date: 2026-11-27 14:29+0600\n"
 "PO-Revision-Date: 2026-10-06 18:04-1000\n"
 "Last-Translator: Translation Team\n"
 "Language-Team: Japanese\n"
@@ -17,17 +17,17 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: dialog_gtk.py:742
+#: dialog_gtk.py:851
 #, python-brace-format
 msgid "({size:.0f} KiB)"
 msgstr "({size:.0f} KiB)"
 
-#: dialog_gtk.py:738
+#: dialog_gtk.py:847
 #, python-brace-format
 msgid "({size:.1f} MiB)"
 msgstr "({size:.1f} MiB)"
 
-#: dialog_threads.py:383 integrator.py:113
+#: dialog_threads.py:383 integrator.py:114
 msgid "AI Generated"
 msgstr "AI生成"
 
@@ -41,23 +41,23 @@ msgstr "AI生成 {num}"
 msgid "AI Generated: {prompt}"
 msgstr "AI生成：{prompt}"
 
-#: dialog_threads.py:317 integrator.py:339
+#: dialog_threads.py:317 integrator.py:354
 msgid "AI Layer"
 msgstr "AIレイヤー"
 
-#: dialog_gtk.py:466
+#: dialog_gtk.py:581
 msgid "AI Model"
 msgstr "AIモデル"
 
-#: dialog_gtk.py:655
+#: dialog_gtk.py:764
 msgid "AI Prompt"
 msgstr "AIプロンプト"
 
-#: dream-prompter.py:44
-msgid "AI-powered image creation/editing with Replicate models"
-msgstr "ReplicateモデルによるAI画像作成・編集"
+#: dream-prompter.py:47
+msgid "AI-powered image creation/editing with Replicate and Venice AI models"
+msgstr "ReplicateとVenice AIモデルによるAI画像作成・編集"
 
-#: api.py:68 dialog_threads.py:107 dialog_threads.py:145
+#: api.py:60 dialog_threads.py:107 dialog_threads.py:145
 msgid "API key is required"
 msgstr "APIキーが必要です"
 
@@ -72,11 +72,11 @@ msgstr[0] "{count}個のレイヤーを追加"
 msgid "Adding layer {num}..."
 msgstr "レイヤー{num}を追加中..."
 
-#: dialog_gtk.py:312
+#: dialog_gtk.py:433
 msgid "Additional Images (Optional)"
 msgstr "追加画像（オプション）"
 
-#: dialog_events.py:238
+#: dialog_events.py:256
 msgid "All Files"
 msgstr "すべてのファイル"
 
@@ -85,6 +85,7 @@ msgstr "すべてのファイル"
 #: models/nano_banana.py:162 models/nano_banana_2.py:182
 #: models/nano_banana_pro.py:177 models/qwen_image.py:177
 #: models/seedream.py:176 models/stable_diffusion_large_turbo.py:177
+#: models/venice.py:140
 msgid "Aspect Ratio"
 msgstr "アスペクト比"
 
@@ -94,6 +95,7 @@ msgstr "生成される画像のアスペクト比"
 
 #: models/grok_imagine_image_2.py:180 models/nano_banana.py:163
 #: models/nano_banana_2.py:183 models/nano_banana_pro.py:178
+#: models/venice.py:141
 msgid "Aspect ratio of the generated image"
 msgstr "生成される画像のアスペクト比"
 
@@ -114,15 +116,20 @@ msgstr "より良い結果のためにプロンプトを自動的に拡張・最
 msgid "Background"
 msgstr "背景"
 
-#: api.py:139
-msgid "Building Replicate edit request..."
-msgstr "Replicate編集リクエストを構築中..."
+#: api.py:128
+#, python-brace-format
+msgid "Building {provider} edit request..."
+msgstr "{provider}編集リクエストを構築中..."
 
-#: models/seedream.py:40
+#: models/seedream.py:40 models/venice.py:258
 msgid "ByteDance's flagship model for sharp 1K and 2K images"
 msgstr "シャープな1Kおよび2K画像のためのByteDanceのフラッグシップモデル"
 
-#: dialog_events.py:220 dialog_gtk.py:410
+#: models/venice.py:267
+msgid "ByteDance's model with improved realism and text rendering, up to 4K"
+msgstr "リアルさと文字描画が向上したByteDanceのモデル（最大4K）"
+
+#: dialog_events.py:238 dialog_gtk.py:525
 msgid "Cancel"
 msgstr "キャンセル"
 
@@ -134,7 +141,7 @@ msgstr "キャンセル中..."
 msgid "Cfg"
 msgstr "Cfg"
 
-#: dialog_gtk.py:340
+#: dialog_gtk.py:461
 msgid "Clear selected files"
 msgstr "選択したファイルをクリア"
 
@@ -178,19 +185,19 @@ msgstr "画像 '{image}' を読み込めませんでした。"
 msgid "Creating image {num}..."
 msgstr "画像{num}を作成中..."
 
-#: api.py:131
+#: api.py:120
 msgid "Current image or selection"
 msgstr "現在の画像または選択範囲"
 
-#: models/qwen_image_edit_plus.py:198
+#: models/qwen_image_edit_plus.py:198 models/venice.py:199
 msgid "Disable Safety Checker"
 msgstr "セーフティチェッカーを無効化"
 
-#: models/qwen_image_edit_plus.py:199
+#: models/qwen_image_edit_plus.py:199 models/venice.py:200
 msgid "Disable safety checker for generated images."
 msgstr "生成画像のセーフティチェッカーを無効にする。"
 
-#: api.py:432
+#: api.py:508
 msgid "Downloading result..."
 msgstr "結果をダウンロード中..."
 
@@ -198,15 +205,19 @@ msgstr "結果をダウンロード中..."
 msgid "Dream Prompter - AI Image Creator/Editor"
 msgstr "Dream Prompter - AI画像作成・編集"
 
-#: dream-prompter.py:58
+#: dream-prompter.py:64
 msgid "Dream Prompter..."
 msgstr "Dream Prompter..."
 
-#: dialog_gtk.py:520
+#: dialog_gtk.py:93
+msgid "Edit"
+msgstr "編集"
+
+#: dialog_gtk.py:629
 msgid "Edit Image"
 msgstr "画像を編集"
 
-#: dialog_events.py:131
+#: dialog_events.py:141
 msgid "Edit mode requires a selected layer"
 msgstr "編集モードには選択したレイヤーが必要です"
 
@@ -214,9 +225,10 @@ msgstr "編集モードには選択したレイヤーが必要です"
 msgid "Enable speed optimizations"
 msgstr "速度最適化を有効にする"
 
-#: dialog_gtk.py:373
-msgid "Enter your Replicate API key"
-msgstr "Replicate APIキーを入力してください"
+#: dialog_gtk.py:257
+#, python-brace-format
+msgid "Enter your {provider} API key"
+msgstr "{provider} APIキーを入力してください"
 
 #: dialog_threads.py:361
 #, python-brace-format
@@ -228,7 +240,7 @@ msgstr "レイヤー追加エラー: {error}"
 msgid "Error creating images: {error}"
 msgstr "画像作成エラー: {error}"
 
-#: dream-prompter.py:103
+#: dream-prompter.py:109
 #, python-brace-format
 msgid "Error running Dream Prompter: {error}"
 msgstr "Dream Prompterの実行エラー：{error}"
@@ -237,13 +249,17 @@ msgstr "Dream Prompterの実行エラー：{error}"
 msgid "Expand Prompt"
 msgstr "プロンプトを拡張"
 
-#: api.py:448
+#: api.py:524
 msgid "Failed to convert any images from API response"
 msgstr "APIレスポンスから画像の変換に失敗"
 
-#: api.py:126
+#: api.py:115
 msgid "Failed to export current image"
 msgstr "現在の画像のエクスポートに失敗しました"
+
+#: models/venice.py:284
+msgid "Fast, private image generation model"
+msgstr "高速でプライベートな画像生成モデル"
 
 #: models/flux_pro.py:44
 msgid "Flux 2 Pro"
@@ -277,11 +293,19 @@ msgstr "GPT Image 2"
 msgid "GPT Image 2.5 Sunburst"
 msgstr "GPT Image 2.5 Sunburst"
 
-#: dialog_events.py:189 dialog_gtk.py:415
+#: dialog_gtk.py:91
+msgid "Generate"
+msgstr "生成"
+
+#: dialog_gtk.py:89
+msgid "Generate + Edit"
+msgstr "生成 + 編集"
+
+#: dialog_events.py:205 dialog_gtk.py:530
 msgid "Generate Edit"
 msgstr "編集を生成"
 
-#: dialog_events.py:192 dialog_gtk.py:525
+#: dialog_events.py:208 dialog_gtk.py:634
 msgid "Generate Image"
 msgstr "画像を生成"
 
@@ -291,9 +315,10 @@ msgid "Generated {count} image"
 msgid_plural "Generated {count} images"
 msgstr[0] "{count}個の画像を生成"
 
-#: api.py:204
-msgid "Generating image with Replicate..."
-msgstr "Replicateで画像を生成中..."
+#: api.py:194
+#, python-brace-format
+msgid "Generating image with {provider}..."
+msgstr "{provider}で画像を生成中..."
 
 #: models/grok_imagine_image_2.py:214
 msgid ""
@@ -301,10 +326,10 @@ msgid ""
 "cheaper."
 msgstr "生成品質。Mediumは最高の結果を生成し、lowはより高速で安価です。"
 
-#: dialog_gtk.py:393
+#: dialog_gtk.py:260
 #, python-brace-format
-msgid "Get your API key from <a href=\"{url}\">Replicate</a>"
-msgstr "<a href=\"{url}\">Replicate</a>からAPIキーを取得してください"
+msgid "Get your API key from <a href=\"{url}\">{provider}</a>"
+msgstr "<a href=\"{url}\">{provider}</a>からAPIキーを取得してください"
 
 #: models/qwen_image_edit_plus.py:154
 msgid "Go Fast"
@@ -326,7 +351,7 @@ msgstr ""
 "会話型編集、マルチイメージフュージョン、キャラクター一貫性を備えたGoogleの高"
 "速画像生成モデル"
 
-#: models/nano_banana_pro.py:39
+#: models/nano_banana_pro.py:39 models/venice.py:212
 msgid "Google's state of the art image generation and editing model"
 msgstr "Googleの最先端の画像生成・編集モデル"
 
@@ -340,7 +365,7 @@ msgstr "高速で会話的なワークフローのためのGoogleの最先端画
 msgid "Grok Imagine Image 2"
 msgstr "Grok Imagine Image 2"
 
-#: models/flux_pro.py:230
+#: models/flux_pro.py:230 models/venice.py:148
 msgid "Height"
 msgstr "高さ"
 
@@ -350,11 +375,11 @@ msgid ""
 "multiple of 32."
 msgstr "テキストから画像モードで生成される画像の高さ。"
 
-#: dialog_events.py:288
+#: dialog_events.py:306
 msgid "Hide API key"
 msgstr "APIキーを隠す"
 
-#: models/flux_pro.py:39
+#: models/flux_pro.py:39 models/venice.py:277
 msgid "High-quality image generation and editing model"
 msgstr "優れた画像品質のテキストから画像モデル"
 
@@ -389,11 +414,11 @@ msgstr "画像検索"
 msgid "Image Size"
 msgstr "画像サイズ"
 
-#: api.py:452
+#: api.py:528
 msgid "Image editing complete!"
 msgstr "画像編集が完了しました！"
 
-#: api.py:454
+#: api.py:530
 msgid "Image generation complete!"
 msgstr "画像生成が完了しました！"
 
@@ -405,7 +430,7 @@ msgstr "画像解像度：1K（約2メガピクセル）または2K（約4メガ
 msgid "Imagen 4"
 msgstr "Imagen 4"
 
-#: dialog_events.py:148
+#: dialog_events.py:164
 msgid "Initializing API request..."
 msgstr "APIリクエストを初期化中..."
 
@@ -413,7 +438,7 @@ msgstr "APIリクエストを初期化中..."
 msgid "Input Fidelity"
 msgstr "入力忠実度"
 
-#: api.py:330 api.py:348
+#: api.py:397
 msgid "Logs"
 msgstr "ログ"
 
@@ -433,11 +458,15 @@ msgid "Maximum {max} reference image allowed."
 msgid_plural "Maximum {max} reference images allowed."
 msgstr[0] "最大{max}枚の参照画像が許可されています。"
 
-#: dialog_gtk.py:264
+#: dialog_gtk.py:48
+msgid "Model"
+msgstr "モデル"
+
+#: dialog_gtk.py:385
 msgid "Model Settings"
 msgstr "モデル設定"
 
-#: api.py:328 api.py:341
+#: api.py:395
 #, python-brace-format
 msgid "Model error: {error}"
 msgstr "モデルエラー：{error}"
@@ -446,6 +475,10 @@ msgstr "モデルエラー：{error}"
 #: models/gpt_image_2_5_sunburst.py:247
 msgid "Moderation"
 msgstr "モデレーション"
+
+#: dialog_gtk.py:48
+msgid "Modes"
+msgstr "モード"
 
 #: models/nano_banana.py:48
 msgid "Nano Banana (Gemini 2.5 Flash Image)"
@@ -467,7 +500,7 @@ msgstr "ネガティブプロンプト"
 msgid "Negative prompt for generated image"
 msgstr "生成画像のネガティブプロンプト"
 
-#: api.py:355
+#: api.py:304
 #, python-brace-format
 msgid "Network error: {error}"
 msgstr "ネットワークエラー：{error}"
@@ -476,15 +509,15 @@ msgstr "ネットワークエラー：{error}"
 msgid "No"
 msgstr "いいえ"
 
-#: api.py:111
+#: api.py:97
 msgid "No GIMP image provided for editing"
 msgstr "編集用のGIMP画像が提供されていません"
 
-#: dialog_gtk.py:329 dialog_gtk.py:800
+#: dialog_gtk.py:450 dialog_gtk.py:909
 msgid "No additional images selected"
 msgstr "追加画像が選択されていません"
 
-#: dialog_events.py:264
+#: dialog_events.py:282
 #, python-brace-format
 msgid ""
 "No files were added. Already selected: {selected}; requested: {requested}; "
@@ -505,11 +538,11 @@ msgstr "APIから画像データを受信しませんでした"
 msgid "No layer available for editing"
 msgstr "編集可能なレイヤーがありません"
 
-#: api.py:429
+#: api.py:505
 msgid "No output received from API"
 msgstr "APIから出力を受信しませんでした"
 
-#: api.py:438
+#: api.py:514
 msgid "No valid image data in API response"
 msgstr "APIレスポンスに有効な画像データがありません"
 
@@ -518,7 +551,7 @@ msgid "Not set"
 msgstr "設定されていません"
 
 #: models/gpt_image.py:170 models/gpt_image_2.py:157
-#: models/gpt_image_2_5_sunburst.py:198
+#: models/gpt_image_2_5_sunburst.py:198 models/venice.py:190
 msgid "Number of Images"
 msgstr "画像数"
 
@@ -536,21 +569,21 @@ msgstr "OpenAI APIキー"
 msgid "OpenAI's advanced image generation model"
 msgstr "OpenAIの高度な画像生成モデル"
 
-#: models/gpt_image_2_5_sunburst.py:40
+#: models/gpt_image_2_5_sunburst.py:40 models/venice.py:230
 msgid ""
 "OpenAI's image generation and editing model with precise editing control"
 msgstr "編集を精密に制御できるOpenAIの画像生成・編集モデル"
 
-#: models/gpt_image_2.py:38
+#: models/gpt_image_2.py:38 models/venice.py:220
 msgid "OpenAI's next generation image generation model"
 msgstr "OpenAIの次世代画像生成モデル"
 
-#: dialog_gtk.py:513
+#: dialog_gtk.py:622
 msgid "Operation Mode"
 msgstr "操作モード"
 
-#: api.py:120 api.py:141 api.py:157 api.py:206 api.py:218 api.py:318 api.py:324
-#: api.py:426 api.py:434
+#: api.py:109 api.py:133 api.py:152 api.py:199 api.py:214 api.py:385 api.py:391
+#: api.py:502 api.py:510
 msgid "Operation cancelled"
 msgstr "操作がキャンセルされました"
 
@@ -575,21 +608,32 @@ msgstr "出力フォーマット"
 msgid "Output Quality"
 msgstr "出力品質"
 
-#: dialog_events.py:125
+#: dialog_events.py:135
 msgid "Please enter a prompt"
 msgstr "プロンプトを入力してください"
 
-#: dialog_events.py:121
-msgid "Please enter your Replicate API key"
-msgstr "Replicate APIキーを入力してください"
+#: dialog_events.py:128
+#, python-brace-format
+msgid "Please enter your {provider} API key"
+msgstr "{provider} APIキーを入力してください"
 
-#: api.py:118
-msgid "Preparing current image for Replicate..."
-msgstr "Replicate用に現在の画像を準備中..."
+#: api.py:104
+#, python-brace-format
+msgid "Preparing current image for {provider}..."
+msgstr "{provider}用に現在の画像を準備中..."
 
-#: api.py:424
-msgid "Processing Replicate response..."
-msgstr "Replicateレスポンスを処理中..."
+#: dialog_gtk.py:48
+msgid "Price"
+msgstr "価格"
+
+#: models/venice.py:290
+msgid "Private, low-cost image editing model"
+msgstr "プライベートで低コストな画像編集モデル"
+
+#: api.py:497
+#, python-brace-format
+msgid "Processing {provider} response..."
+msgstr "{provider}レスポンスを処理中..."
 
 #: models/stable_diffusion_large_turbo.py:207
 msgid "Prompt Strength"
@@ -605,6 +649,7 @@ msgstr "プロンプト強度（またはデノイジング強度）"
 
 #: models/gpt_image.py:180 models/gpt_image_2.py:167
 #: models/gpt_image_2_5_sunburst.py:208 models/grok_imagine_image_2.py:212
+#: models/venice.py:179
 msgid "Quality"
 msgstr "品質"
 
@@ -632,7 +677,7 @@ msgstr "Qwen Image Edit 2511"
 msgid "Qwen's advanced image editing model"
 msgstr "Qwenの高度な画像編集モデル"
 
-#: models/qwen_image.py:41
+#: models/qwen_image.py:41 models/venice.py:251
 msgid "Qwen's next-generation model with enhanced text rendering"
 msgstr "強化されたテキストレンダリングを備えたQwenの次世代モデル"
 
@@ -640,29 +685,30 @@ msgstr "強化されたテキストレンダリングを備えたQwenの次世�
 msgid "Random seed for reproducible results (-1 = random)"
 msgstr "再現可能な結果のためのランダムシード（-1 = ランダム）"
 
-#: dialog_gtk.py:704
+#: dialog_gtk.py:48
+msgid "Rating"
+msgstr "評価"
+
+#: dialog_gtk.py:67
+#, python-brace-format
+msgid ""
+"Rating: arena.ai score ({date}), higher is better. Price: USD per image at "
+"default settings. Both are for the current operation mode."
+msgstr ""
+"評価：arena.aiのスコア（{date}）。高いほど優秀。価格：デフォルト設定での画像1"
+"枚あたりのUSD。どちらも現在の操作モードの値です。"
+
+#: dialog_gtk.py:813
 msgid "Ready"
 msgstr "準備完了"
 
-#: dialog_events.py:366
+#: dialog_events.py:384
 msgid "Remove the selected reference images to continue."
 msgstr "続行するには、選択した参照画像を削除してください。"
 
-#: dialog_gtk.py:364
-msgid "Replicate API Key"
-msgstr "Replicate APIキー"
-
-#: api.py:352
-#, python-brace-format
-msgid "Replicate API error: {error}"
-msgstr "Replicate APIエラー：{error}"
-
-#: api.py:64 api.py:107 api.py:196
-msgid "Replicate API not available. Please install replicate"
-msgstr "Replicate APIが利用できません。replicateをインストールしてください"
-
 #: models/flux_pro.py:198 models/grok_imagine_image_2.py:203
 #: models/nano_banana_2.py:170 models/nano_banana_pro.py:168
+#: models/venice.py:167
 msgid "Resolution"
 msgstr "解像度"
 
@@ -673,6 +719,7 @@ msgid ""
 msgstr "メガピクセル単位の解像度。最大4MPまで可能ですが、2MP以下を推奨します。"
 
 #: models/grok_imagine_image_2.py:204 models/nano_banana_pro.py:169
+#: models/venice.py:168
 msgid "Resolution of the generated image"
 msgstr "生成される画像の解像度"
 
@@ -704,31 +751,33 @@ msgstr "シード"
 msgid "Seedream 5 Pro"
 msgstr "Seedream 5 Pro"
 
-#: dialog_events.py:221
+#: dialog_events.py:239
 msgid "Select"
 msgstr "選択"
 
-#: dialog_gtk.py:321
+#: dialog_gtk.py:442
 msgid "Select Images..."
 msgstr "画像を選択..."
 
-#: dialog_events.py:215
+#: dialog_events.py:233
 msgid "Select Reference Images"
 msgstr "参照画像を選択"
 
-#: dialog_events.py:350
+#: dialog_events.py:368
 #, python-brace-format
 msgid "Select up to {max} additional image"
 msgid_plural "Select up to {max} additional images"
 msgstr[0] "最大{max}枚の追加画像を選択"
 
-#: api.py:155
-msgid "Sending edit request to Replicate..."
-msgstr "Replicateに編集リクエストを送信中..."
+#: api.py:147
+#, python-brace-format
+msgid "Sending edit request to {provider}..."
+msgstr "{provider}に編集リクエストを送信中..."
 
-#: api.py:216
-msgid "Sending request to Replicate..."
-msgstr "Replicateにリクエストを送信中..."
+#: api.py:209
+#, python-brace-format
+msgid "Sending request to {provider}..."
+msgstr "{provider}にリクエストを送信中..."
 
 #: models/flux_pro.py:258 models/qwen_image.py:227
 #: models/stable_diffusion_large_turbo.py:219
@@ -743,11 +792,11 @@ msgstr "背景モードを設定"
 msgid "Set whether the background is transparent or opaque"
 msgstr "背景を透明にするか不透明にするかを設定"
 
-#: dialog_events.py:295
+#: dialog_events.py:313
 msgid "Show API key"
 msgstr "APIキーを表示"
 
-#: dialog_gtk.py:385
+#: dialog_gtk.py:503
 msgid "Show/Hide API key"
 msgstr "APIキーを表示/非表示"
 
@@ -759,7 +808,7 @@ msgstr "Stability AIの高解像度画像生成モデル"
 msgid "Stable Diffusion 3.5 Large Turbo"
 msgstr "Stable Diffusion 3.5 Large Turbo"
 
-#: dialog_events.py:231
+#: dialog_events.py:249
 #, python-brace-format
 msgid "Supported Images ({formats})"
 msgstr "サポート画像（{formats}）"
@@ -768,7 +817,7 @@ msgstr "サポート画像（{formats}）"
 msgid "The aspect ratio of the generated image"
 msgstr "生成される画像のアスペクト比"
 
-#: models/gpt_image.py:181 models/gpt_image_2.py:168
+#: models/gpt_image.py:181 models/gpt_image_2.py:168 models/venice.py:180
 msgid "The quality of the generated image"
 msgstr "生成される画像の品質"
 
@@ -776,28 +825,28 @@ msgstr "生成される画像の品質"
 msgid "The selected model does not support this operation."
 msgstr "選択したモデルはこの操作をサポートしていません。"
 
-#: dialog_events.py:355 image_validation.py:50
+#: dialog_events.py:373 image_validation.py:50
 msgid "This model accepts no additional images in edit mode."
 msgstr "このモデルは編集モードで追加画像を受け付けません。"
 
-#: dialog_events.py:357 image_validation.py:52
+#: dialog_events.py:375 image_validation.py:52
 msgid "This model does not support reference images"
 msgstr "このモデルは参照画像をサポートしていません"
 
-#: dream-prompter.py:46
+#: dream-prompter.py:51
 msgid ""
 "Transform existing images or generate new images using advanced AI models "
-"from Replicate with natural language prompts. Choose from multiple models "
-"including Flux 2 Pro, GPT Image 1.5, GPT Image 2, GPT Image 2.5 Sunburst, "
-"Grok Imagine Image 2, Imagen 4, Nano Banana, Nano Banana 2, Nano Banana Pro, "
-"Qwen Image 2 Pro, Qwen Image Edit 2511, Seedream 5 Pro, and Stable Diffusion "
-"3.5 Large Turbo."
+"from Replicate and Venice AI with natural language prompts. Choose from "
+"multiple models including Flux 2 Pro, GPT Image 1.5, GPT Image 2, GPT Image "
+"2.5 Sunburst, Grok Imagine Image 2, Imagen 4, Nano Banana, Nano Banana 2, "
+"Nano Banana Pro, Qwen Image 2 Pro, Qwen Image Edit 2511, Seedream 5 Pro, and "
+"Stable Diffusion 3.5 Large Turbo."
 msgstr ""
-"自然言語プロンプトを使用してReplicateの高度なAIモデルで既存の画像を変換した"
-"り、新しい画像を生成します。Flux 2 Pro、GPT Image 1.5、GPT Image 2、GPT "
-"Image 2.5 Sunburst、Grok Imagine Image 2、Imagen 4、Nano Banana、Nano Banana "
-"2、Nano Banana Pro、Qwen Image 2 Pro、Qwen Image Edit 2511、Seedream 5 Pro、"
-"Stable Diffusion 3.5 Large Turboなど、複数のモデルから選択できます。"
+"自然言語プロンプトを使用してReplicateとVenice AIの高度なAIモデルで既存の画像"
+"を変換したり、新しい画像を生成します。Flux 2 Pro、GPT Image 1.5、GPT Image "
+"2、GPT Image 2.5 Sunburst、Grok Imagine Image 2、Imagen 4、Nano Banana、Nano "
+"Banana 2、Nano Banana Pro、Qwen Image 2 Pro、Qwen Image Edit 2511、Seedream "
+"5 Pro、Stable Diffusion 3.5 Large Turboなど、複数のモデルから選択できます。"
 
 #: dialog_threads.py:228
 #, python-brace-format
@@ -809,7 +858,7 @@ msgstr "画像編集中の予期しないエラー：{error}"
 msgid "Unexpected error during image generation: {error}"
 msgstr "画像生成中の予期しないエラー：{error}"
 
-#: api.py:170 api.py:229
+#: api.py:165 api.py:225
 #, python-brace-format
 msgid "Unexpected error: {error}"
 msgstr "予期しないエラー：{error}"
@@ -840,7 +889,7 @@ msgstr "アスペクト比設定の代わりに参照画像のアスペクト比
 msgid "User ID"
 msgstr "ユーザーID"
 
-#: api.py:312
+#: api.py:379
 msgid "Waiting for Replicate..."
 msgstr "Replicateを待機中..."
 
@@ -848,7 +897,7 @@ msgstr "Replicateを待機中..."
 msgid "What you do not want to see in the image"
 msgstr "画像に表示したくないもの"
 
-#: models/flux_pro.py:216
+#: models/flux_pro.py:216 models/venice.py:148
 msgid "Width"
 msgstr "幅"
 
@@ -867,11 +916,11 @@ msgstr "はい"
 msgid "Your OpenAI API key (optional - uses proxy if not provided)"
 msgstr "OpenAI APIキー（オプション - 提供されない場合はプロキシを使用）"
 
-#: models/grok_imagine_image_2.py:41
+#: models/grok_imagine_image_2.py:41 models/venice.py:241
 msgid "xAI's general-purpose image generation and editing model"
 msgstr "xAIの汎用画像生成・編集モデル"
 
-#: dialog_gtk.py:813
+#: dialog_gtk.py:922
 #, python-brace-format
 msgid "{count} image selected"
 msgid_plural "{count} images selected"
@@ -882,7 +931,17 @@ msgstr[0] "{count}枚の画像が選択されました"
 msgid "{original} (AI Edit: {prompt})"
 msgstr "{original}（AI編集：{prompt}）"
 
-#: dialog_gtk.py:735
+#: dialog_gtk.py:254
+#, python-brace-format
+msgid "{provider} API Key"
+msgstr "{provider} APIキー"
+
+#: api.py:300
+#, python-brace-format
+msgid "{provider} API error: {error}"
+msgstr "{provider} APIエラー：{error}"
+
+#: dialog_gtk.py:844
 #, python-brace-format
 msgid "⚠️ ({size:.1f} MiB - Max Size Exceeded)"
 msgstr "⚠️ ({size:.1f} MiB - 最大サイズ超過)"
@@ -896,3 +955,6 @@ msgstr "⚠️ ({size:.1f} MiB - 最大サイズ超過)"
 #~ msgid "Reduced to {max} reference image for edit mode"
 #~ msgid_plural "Reduced to {max} reference images for edit mode"
 #~ msgstr[0] "編集モードで{max}枚の参照画像に削減しました"
+
+#~ msgid "Replicate API not available. Please install replicate"
+#~ msgstr "Replicate APIが利用できません。replicateをインストールしてください"

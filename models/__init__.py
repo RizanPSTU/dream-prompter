@@ -5,7 +5,25 @@ Defines interfaces and implementations for different AI models
 
 from abc import ABC, abstractmethod
 from enum import Enum
-from typing import Any, Literal
+from typing import Any, Literal, NamedTuple
+
+
+class Provider(NamedTuple):
+    """An API service that runs models"""
+
+    name: str  # Brand name shown in the UI, never translated
+    settings_key: str  # Where its API key is stored in the config file
+    key_url: str  # Where users create an API key
+    min_edit_pixels: int = 0  # Smaller edit inputs are scaled up first
+
+
+REPLICATE = Provider(
+    "Replicate", "api_key", "https://replicate.com/account/api-tokens"
+)
+# Venice rejects edit images under 65,536 pixels (256x256)
+VENICE = Provider(
+    "Venice AI", "venice_api_key", "https://venice.ai/settings/api/keys", 65536
+)
 
 
 class ModelCapability(Enum):
@@ -148,6 +166,8 @@ class ParameterDefinition:
 
 class BaseModel(ABC):
     """Abstract base class for all AI models"""
+
+    provider: Provider = REPLICATE
 
     @property
     @abstractmethod

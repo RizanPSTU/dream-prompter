@@ -2,20 +2,19 @@
 
 import base64
 import io
+import json
 import mimetypes
 import runpy
 import tempfile
 import unittest
+import urllib.error
 from email import policy
 from email.parser import BytesParser
 from pathlib import Path
 from typing import Any
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 import gi
-import httpx
-from replicate.client import Client
-from replicate.helpers import encode_json
 
 gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("Gimp", "3.0")
@@ -25,7 +24,7 @@ from gi.repository import GdkPixbuf, Gtk, Pango  # noqa: E402
 
 from api import ReplicateAPI  # noqa: E402
 from dialog_events import DreamPrompterEventHandler  # noqa: E402
-from dialog_gtk import DreamPrompterUI  # noqa: E402
+from dialog_gtk import DreamPrompterUI, ModelPicker  # noqa: E402
 from image_validation import (  # noqa: E402
     InputValidationError,
     detect_image_mime_type,
@@ -35,6 +34,7 @@ from image_validation import (  # noqa: E402
 )
 from models import BaseModel  # noqa: E402
 from models.factory import get_all_models  # noqa: E402
+from models.ratings import MODEL_INFO  # noqa: E402
 
 # Generation references, additional edit references, reference MiB, input field.
 EXPECTED = {
@@ -51,6 +51,21 @@ EXPECTED = {
     "qwen/qwen-image-edit-2511": (0, 9, 10, "image"),
     "bytedance/seedream-5-pro": (10, 9, 10, "image_input"),
     "stability-ai/stable-diffusion-3.5-large-turbo": (1, 0, 10, "image"),
+    **{
+        f"venice/{name}": (0, 0, 10, "image")
+        for name in (
+            "nano-banana-pro",
+            "gpt-image-2",
+            "gpt-image-2-5-sunburst",
+            "grok-imagine-image-2-0",
+            "qwen-image-2-pro",
+            "seedream-v5-pro",
+            "seedream-v5-5",
+            "flux-2-max",
+            "z-image-turbo",
+            "firered-image-edit",
+        )
+    },
 }
 
 
@@ -137,6 +152,9 @@ class ValidationTests(unittest.TestCase):
                     else:
                         with self.assertRaises(InputValidationError):
                             validate_request(model, mode, 0)
+
+    def test_every_model_has_picker_ratings_and_prices(self):
+        self.assertEqual(set(MODEL_INFO), set(self.models))
 
     def test_zero_limit_translations_preserve_literal_braces(self):
         for name, mode in (
@@ -307,89 +325,132 @@ class ValidationTests(unittest.TestCase):
                         mimetypes.guess_type("upload" + extension)[0], mime
                     )
 
-    def test_sdk_uses_detected_mime_for_data_uris_and_uploads(self):
-        model = self.models["black-forest-labs/flux-2-pro"]
-        url = "https://example.invalid/offline-upload"
+    def test_uploads_use_detected_mime_for_data_uris_and_files(self):
+        url = "https://api.replicate.com/v1/files/offline"
+        api: Any = ReplicateAPI.__new__(ReplicateAPI)
+        api.api_key = "offline-test"
         for format_name, data in self.formats.items():
             mime = "image/" + format_name
             for strategy in ("base64", "url"):
                 with self.subTest(format=format_name, strategy=strategy):
                     self.path.write_bytes(data)
-                    response = {
-                        "id": "offline",
-                        "name": "upload",
-                        "content_type": mime,
-                        "size": len(data),
-                        "etag": "offline",
-                        "checksums": {},
-                        "metadata": {},
-                        "created_at": "2026-10-06T00:00:00Z",
-                        "expires_at": None,
-                        "urls": {"get": url},
-                    }
-                    requests = []
-
-                    def upload(
-                        request,
-                        requests=requests,
-                        response=response,
-                        mime=mime,
-                        data=data,
-                    ):
-                        requests.append(request)
-                        self.assertEqual(request.method, "POST")
-                        self.assertEqual(request.url.path, "/v1/files")
-                        headers = (
-                            "Content-Type: "
-                            + request.headers["Content-Type"]
-                            + "\r\nMIME-Version: 1.0\r\n\r\n"
-                        ).encode("ascii")
-                        message = BytesParser(policy=policy.default).parsebytes(
-                            headers + request.read()
-                        )
-                        parts = list(message.iter_parts())
-                        self.assertEqual(len(parts), 1)
-                        part = parts[0]
-                        self.assertEqual(
-                            part.get_param(
-                                "name", header="content-disposition"
-                            ),
-                            "content",
-                        )
-                        extension = (
-                            ".jpg"
-                            if mime == "image/jpeg"
-                            else "." + mime.split("/")[1]
-                        )
-                        self.assertEqual(
-                            part.get_filename(), "reference" + extension
-                        )
-                        self.assertEqual(part.get_content_type(), mime)
-                        self.assertEqual(part.get_payload(decode=True), data)
-                        return httpx.Response(201, json=response)
-
+                    api.model = Mock(file_encoding_strategy=strategy)
                     with (
-                        httpx.MockTransport(upload) as transport,
-                        prepare_reference_image(model, str(self.path)) as image,
+                        patch("api.urllib.request.urlopen") as urlopen,
+                        prepare_reference_image(
+                            self.models["black-forest-labs/flux-2-pro"],
+                            str(self.path),
+                        ) as image,
                     ):
-                        client = Client(
-                            api_token="offline-test",
-                            base_url="https://example.invalid",
-                            transport=transport,
-                        )
-                        encoded = encode_json(
-                            {"image": image}, client, strategy
-                        )
-                        if strategy == "base64":
-                            self.assertEqual(
-                                encoded["image"],
+                        response = urlopen.return_value.__enter__.return_value
+                        response.read.return_value = json.dumps(
+                            {"urls": {"get": url}}
+                        ).encode()
+                        encoded = api._encode_files([image])
+                    if strategy == "base64":
+                        self.assertEqual(
+                            encoded,
+                            [
                                 f"data:{mime};base64,"
-                                + base64.b64encode(data).decode("ascii"),
-                            )
-                            self.assertEqual(requests, [])
-                        else:
-                            self.assertEqual(encoded["image"], url)
-                            self.assertEqual(len(requests), 1)
+                                + base64.b64encode(data).decode("ascii")
+                            ],
+                        )
+                        urlopen.assert_not_called()
+                        continue
+                    self.assertEqual(encoded, [url])
+                    request = urlopen.call_args.args[0]
+                    self.assertEqual(
+                        request.full_url, "https://api.replicate.com/v1/files"
+                    )
+                    self.assertEqual(
+                        request.get_header("Authorization"),
+                        "Bearer offline-test",
+                    )
+                    headers = (
+                        "Content-Type: "
+                        + request.get_header("Content-type")
+                        + "\r\nMIME-Version: 1.0\r\n\r\n"
+                    ).encode("ascii")
+                    message = BytesParser(policy=policy.default).parsebytes(
+                        headers + request.data
+                    )
+                    parts = list(message.iter_parts())
+                    self.assertEqual(len(parts), 1)
+                    part = parts[0]
+                    self.assertEqual(
+                        part.get_param("name", header="content-disposition"),
+                        "content",
+                    )
+                    extension = (
+                        ".jpg" if mime == "image/jpeg" else "." + format_name
+                    )
+                    self.assertEqual(part.get_filename(), "image" + extension)
+                    self.assertEqual(part.get_content_type(), mime)
+                    self.assertEqual(part.get_payload(decode=True), data)
+
+    @patch("api.time.sleep")
+    def test_replicate_prediction_lifecycle(self, _sleep):
+        api: Any = ReplicateAPI.__new__(ReplicateAPI)
+        api.api_key = "r8-key"
+        api.model = self.models["google/nano-banana"]
+        urls = {
+            "get": "https://api.replicate.com/v1/predictions/p1",
+            "cancel": "https://api.replicate.com/v1/predictions/p1/cancel",
+        }
+
+        def replies(*bodies):
+            responses = []
+            for body in bodies:
+                response = MagicMock()
+                response.__enter__.return_value.read.return_value = (
+                    json.dumps({"urls": urls, **body}).encode()
+                )
+                responses.append(response)
+            return patch("api.urllib.request.urlopen", side_effect=responses)
+
+        output = "https://replicate.delivery/out.png"
+        with replies(
+            {"status": "starting"}, {"status": "succeeded", "output": output}
+        ) as urlopen:
+            result = api._execute_api_call(
+                {"prompt": "p"}, Mock(return_value=True)
+            )
+        self.assertEqual(result, [output])
+        create, poll = (call.args[0] for call in urlopen.call_args_list)
+        self.assertEqual(
+            create.full_url,
+            "https://api.replicate.com/v1/models/google/nano-banana/predictions",
+        )
+        self.assertEqual(create.get_header("Authorization"), "Bearer r8-key")
+        self.assertEqual(json.loads(create.data), {"input": {"prompt": "p"}})
+        self.assertEqual((poll.full_url, poll.data), (urls["get"], None))
+
+        with replies({"status": "starting"}, {}) as urlopen:
+            result = api._execute_api_call(
+                {"prompt": "p"}, Mock(return_value=False)
+            )
+        self.assertEqual(result, "Operation cancelled")
+        cancel = urlopen.call_args.args[0]
+        self.assertEqual(
+            (cancel.full_url, cancel.get_method()), (urls["cancel"], "POST")
+        )
+
+        with replies({"status": "failed", "error": "boom", "logs": "trace"}):
+            result = api._execute_api_call({"prompt": "p"})
+        self.assertEqual(result, "Model error: boom\nLogs: trace")
+
+        failure = urllib.error.HTTPError(
+            urls["get"],
+            401,
+            "Unauthorized",
+            Mock(),
+            io.BytesIO(b'{"detail": "You did not pass a valid token"}'),
+        )
+        with patch("api.urllib.request.urlopen", side_effect=failure):
+            result = api._execute_api_call({"prompt": "p"})
+        self.assertEqual(
+            result, "Replicate API error: 401 You did not pass a valid token"
+        )
 
     def test_missing_directory_and_unreadable_paths(self):
         for path in (self.path.parent / "missing.png", self.path.parent):
@@ -596,7 +657,9 @@ class ValidationTests(unittest.TestCase):
                     export.return_value = data
                     api._execute_api_call.reset_mock()
                     _result, error = api.edit_image(canvas, "edit selection")
-                    export.assert_called_with(canvas)
+                    export.assert_called_with(
+                        canvas, model.provider.min_edit_pixels
+                    )
                     self.assertEqual(error is None, valid)
                     if valid:
                         api._execute_api_call.assert_called_once()
@@ -690,6 +753,72 @@ class ValidationTests(unittest.TestCase):
                     self.assertIsNone(error)
                     api._execute_api_call.assert_called_once()
 
+    @patch("api.get_model_settings", return_value={})
+    @patch("api.integrator.export_current_region_to_bytes")
+    def test_venice_requests(self, export, _settings):
+        export.return_value = self.png
+        api: Any = ReplicateAPI.__new__(ReplicateAPI)
+        api.model = self.models["venice/gpt-image-2"]
+        api.api_key = "venice-key"
+        api._process_response = Mock(return_value=([Mock()], None))
+        images = {"images": [base64.b64encode(b"out").decode()]}
+        for endpoint, reply in (
+            ("generate", json.dumps(images).encode()),
+            ("edit", b"out"),
+        ):
+            with (
+                self.subTest(endpoint=endpoint),
+                patch("api.urllib.request.urlopen") as urlopen,
+            ):
+                response = urlopen.return_value.__enter__.return_value
+                response.read.return_value = reply
+                if endpoint == "edit":
+                    _result, error = api.edit_image(Mock(), "p")
+                else:
+                    _result, error = api.generate_image("p")
+                self.assertIsNone(error)
+                request = urlopen.call_args.args[0]
+                self.assertEqual(
+                    request.full_url,
+                    "https://api.venice.ai/api/v1/image/" + endpoint,
+                )
+                self.assertEqual(
+                    request.get_header("Authorization"), "Bearer venice-key"
+                )
+                body = json.loads(request.data)
+                if endpoint == "edit":
+                    self.assertEqual(body["model"], "gpt-image-2-edit")
+                    self.assertEqual(base64.b64decode(body["image"]), self.png)
+                    # /image/edit rejects quality; the input sets the ratio
+                    self.assertNotIn("quality", body)
+                    self.assertNotIn("aspect_ratio", body)
+                else:
+                    self.assertEqual(body["model"], "gpt-image-2")
+                    self.assertEqual(body["quality"], "high")
+                    self.assertIs(body["hide_watermark"], True)
+                    self.assertNotIn("variants", body)
+                self.assertEqual(
+                    api._process_response.call_args.args[0], [b"out"]
+                )
+
+        failure = urllib.error.HTTPError(
+            "https://api.venice.ai",
+            400,
+            "Bad Request",
+            Mock(),
+            io.BytesIO(
+                b'{"error": "Invalid request parameters", "issues": ['
+                b'{"message": "Image must be at least 65536 pixels."}]}'
+            ),
+        )
+        with patch("api.urllib.request.urlopen", side_effect=failure):
+            _result, error = api.generate_image("p")
+        self.assertEqual(
+            error,
+            "Venice AI API error: 400 Invalid request parameters: "
+            "Image must be at least 65536 pixels.",
+        )
+
     def test_default_edit_count_reserves_main_image(self):
         model_type = type(self.model)
         for count in (0, 1, 2, 10):
@@ -720,6 +849,7 @@ class DialogValidationTests(unittest.TestCase):
             DreamPrompterEventHandler
         )
         self.handler.model = get_all_models()["google/nano-banana"]
+        self.handler.api_keys = {"api_key": "", "venice_api_key": ""}
         self.handler.ui = Mock()
         self.handler.ui.selected_files = [f"{i}.png" for i in range(10)]
         self.handler.dialog = Mock()
@@ -921,6 +1051,48 @@ class DialogValidationTests(unittest.TestCase):
             self.handler.on_clear_files(Mock())
             self.assertEqual(self.handler.ui.selected_files, [])
             update.assert_called_once()
+
+    def test_model_picker_rows_and_selection(self):
+        models = get_all_models()
+        picker = ModelPicker()
+        for name in (
+            "venice/gpt-image-2",
+            "openai/gpt-image-2",
+            "venice/firered-image-edit",
+        ):
+            picker.append(models[name])
+        rows = {
+            # Best rating for the mode first, unrated last, name breaks ties
+            "edit": [
+                ("GPT Image 2 (Venice AI)", "Generate + Edit", "1462", "$0.34"),
+                ("FireRed Image Edit (Venice AI)", "Edit", "–", "$0.04"),
+                ("GPT Image 2", "Generate", "–", "–"),
+            ],
+            "generate": [
+                ("GPT Image 2", "Generate", "1382", "$0.128"),
+                ("GPT Image 2 (Venice AI)", "Generate + Edit", "1382", "$0.26"),
+                ("FireRed Image Edit (Venice AI)", "Edit", "–", "–"),
+            ],
+        }
+        for mode, expected in rows.items():
+            picker.show_mode(mode)
+            self.assertEqual(
+                [tuple(row)[1:5] for row in picker.store], expected
+            )
+        changed = Mock()
+        picker.connect("changed", changed)
+        for _attempt in range(2):
+            self.assertTrue(picker.set_active_id("openai/gpt-image-2"))
+        changed.assert_called_once()
+        self.assertEqual(picker.get_active_id(), "openai/gpt-image-2")
+        self.assertFalse(picker.set_active_id("missing/model"))
+        self.assertEqual(picker.get_active_id(), "openai/gpt-image-2")
+
+        for mode in ("edit", "generate"):
+            picker.show_mode(mode)
+            selected = picker.view.get_selection().get_selected()[1]
+            self.assertEqual(picker.store[selected][0], "openai/gpt-image-2")
+        changed.assert_called_once()
 
     def test_size_warning_uses_selected_model(self):
         ui = DreamPrompterUI.__new__(DreamPrompterUI)

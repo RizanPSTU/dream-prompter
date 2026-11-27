@@ -4,13 +4,142 @@ Handles all GTK interface creation and layout
 """
 
 import os
+from typing import ClassVar
 
-from gi.repository import Gtk, Pango
+from gi.repository import GLib, GObject, Gtk, Pango
 
 from i18n import _, ngettext
 from model_settings import ModelParameterManager
-from models import ParameterType
+from models import REPLICATE, ParameterType
 from models.factory import get_model_by_name, get_models_for_context
+from models.ratings import MODEL_INFO
+
+
+class ModelPicker(Gtk.MenuButton):
+    """
+    Model dropdown that opens a scrollable table of modes, ratings and
+    prices. Keeps the Gtk.ComboBoxText calls the dialog relies on:
+    get/set_active_id and the "changed" signal.
+    """
+
+    __gsignals__: ClassVar[dict] = {
+        "changed": (GObject.SignalFlags.RUN_FIRST, None, ())
+    }
+
+    def __init__(self):
+        super().__init__()
+        self._active_id = None
+        # Model id, visible columns, then generate/edit ratings and prices
+        self.store = Gtk.ListStore(str, str, str, str, str, int, int, str, str)
+
+        self._label = Gtk.Label(xalign=0)
+        self._label.set_ellipsize(Pango.EllipsizeMode.END)
+        button_box = Gtk.Box(spacing=6)
+        button_box.pack_start(self._label, True, True, 0)
+        arrow = Gtk.Image.new_from_icon_name(
+            "pan-down-symbolic", Gtk.IconSize.BUTTON
+        )
+        button_box.pack_start(arrow, False, False, 0)
+        self.add(button_box)
+
+        self.view = Gtk.TreeView(model=self.store)
+        self.view.set_activate_on_single_click(True)
+        self.view.connect("row-activated", self._on_row_activated)
+        titles = (_("Model"), _("Modes"), "★ " + _("Rating"), _("Price"))
+        for column, title in enumerate(titles, start=1):
+            renderer = Gtk.CellRendererText()
+            if column > 2:
+                renderer.set_property("xalign", 1.0)
+            self.view.append_column(
+                Gtk.TreeViewColumn(title, renderer, text=column)
+            )
+
+        scrolled = Gtk.ScrolledWindow()
+        scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scrolled.set_propagate_natural_width(True)
+        scrolled.set_min_content_height(360)
+        scrolled.add(self.view)
+
+        note = Gtk.Label(xalign=0)
+        note.set_line_wrap(True)
+        note.set_max_width_chars(60)
+        note_text = _(
+            "Rating: arena.ai score ({date}), higher is better. Price: USD "
+            "per image at default settings. Both are for the current "
+            "operation mode."
+        ).format(date="2026-11")
+        note.set_markup(f"<small>{GLib.markup_escape_text(note_text)}</small>")
+        note.get_style_context().add_class("dim-label")
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        content.set_border_width(6)
+        content.pack_start(scrolled, True, True, 0)
+        content.pack_start(note, False, False, 0)
+        content.show_all()
+        popover = Gtk.Popover()
+        popover.add(content)
+        self.set_popover(popover)
+
+    def append(self, model):
+        """Add a row for a model; show_mode fills in rating and price"""
+        gen_rating, edit_rating, gen_price, edit_price = MODEL_INFO.get(
+            model.name, (None, None, None, None)
+        )
+        if model.supports_generation() and model.supports_editing():
+            modes = _("Generate + Edit")
+        elif model.supports_generation():
+            modes = _("Generate")
+        else:
+            modes = _("Edit")
+        if not model.supports_generation():
+            gen_rating = gen_price = None
+        if not model.supports_editing():
+            edit_rating = edit_price = None
+        # -1 sorts unrated models and unsupported modes last
+        self.store.append(
+            [model.name, model.display_name, modes, "", ""]
+            + [gen_rating or -1, edit_rating or -1]
+            + [gen_price or "–", edit_price or "–"]
+        )
+
+    def show_mode(self, mode):
+        """Show each model's rating and price for a mode, best first"""
+        rating, price = (5, 7) if mode == "generate" else (6, 8)
+        store = self.store
+        for row in store:
+            row[3] = str(row[rating]) if row[rating] > 0 else "–"
+            row[4] = row[price]
+        order = sorted(
+            range(len(store)),
+            key=lambda index: (-store[index][rating], store[index][1]),
+        )
+        store.reorder(order)
+        selected = self.view.get_selection().get_selected()[1]
+        if selected:
+            path = store.get_path(selected)
+            self.view.scroll_to_cell(path, None, False, 0, 0)
+
+    def get_active_id(self):
+        """Selected model name, like Gtk.ComboBox.get_active_id"""
+        return self._active_id
+
+    def set_active_id(self, model_id):
+        """Select a model, emitting "changed" when it differs"""
+        for row in self.store:
+            if row[0] != model_id:
+                continue
+            self.view.get_selection().select_iter(row.iter)
+            self.view.scroll_to_cell(row.path, None, False, 0, 0)
+            self._label.set_text(row[1])
+            if model_id != self._active_id:
+                self._active_id = model_id
+                self.emit("changed")
+            return True
+        return False
+
+    def _on_row_activated(self, _view, path, _column):
+        self.set_active_id(self.store[path][0])
+        self.get_popover().popdown()
 
 
 class DreamPrompterUI:
@@ -21,6 +150,8 @@ class DreamPrompterUI:
         self.event_handler = None
 
         self.api_key_entry = None
+        self.api_key_title_label = None
+        self.api_key_help_label = None
         self.toggle_visibility_btn = None
         self.edit_mode_radio = None
         self.generate_mode_radio = None
@@ -115,30 +246,20 @@ class DreamPrompterUI:
         if self.progress_bar:
             self.progress_bar.set_fraction(0.0)
 
-    def refresh_model_dropdown(self):
-        """Refresh the model dropdown with context-appropriate models"""
-        if not self.model_dropdown:
+    def set_api_key_provider(self, provider, api_key: str):
+        """Show the API key entry for a provider, filled with its key"""
+        if not self.api_key_entry:
             return
-
-        current_model = self.get_selected_model()
-
-        self.model_dropdown.remove_all()
-
-        available_models = get_models_for_context(self.has_image)
-        sorted_models = sorted(
-            available_models.items(), key=lambda x: x[1].display_name
+        name = provider.name
+        title = _("{provider} API Key").format(provider=name)
+        self.api_key_title_label.set_markup(f"<b>{title}</b>")
+        self.api_key_entry.set_placeholder_text(
+            _("Enter your {provider} API key").format(provider=name)
         )
-
-        for model_name, model in sorted_models:
-            display_text = f"{model.display_name}"
-            self.model_dropdown.append(model_name, display_text)
-
-        if current_model and current_model in available_models:
-            self.set_selected_model(current_model)
-        else:
-            tree_model = self.model_dropdown.get_model()
-            if tree_model and len(tree_model) > 0:
-                self.model_dropdown.set_active(0)
+        self.api_key_entry.set_text(api_key)
+        help_text = _('Get your API key from <a href="{url}">{provider}</a>')
+        help_text = help_text.format(url=provider.key_url, provider=name)
+        self.api_key_help_label.set_markup(f"<small>{help_text}</small>")
 
     def set_has_image(self, has_image: bool):
         """Set whether an image is available and refresh model list"""
@@ -360,18 +481,15 @@ class DreamPrompterUI:
         """Create API key input section"""
         section_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
 
-        title_label = Gtk.Label()
-        title_label.set_markup(f"<b>{_('Replicate API Key')}</b>")
-        title_label.set_halign(Gtk.Align.START)
-        section_box.pack_start(title_label, False, False, 0)
+        self.api_key_title_label = Gtk.Label()
+        self.api_key_title_label.set_halign(Gtk.Align.START)
+        section_box.pack_start(self.api_key_title_label, False, False, 0)
 
         key_container = Gtk.Box(
             orientation=Gtk.Orientation.HORIZONTAL, spacing=8
         )
 
         self.api_key_entry = Gtk.Entry()
-        placeholder = _("Enter your Replicate API key")
-        self.api_key_entry.set_placeholder_text(placeholder)
         self.api_key_entry.set_visibility(False)
         self.api_key_entry.set_input_purpose(Gtk.InputPurpose.PASSWORD)
         key_container.pack_start(self.api_key_entry, True, True, 0)
@@ -388,15 +506,12 @@ class DreamPrompterUI:
 
         section_box.pack_start(key_container, False, False, 0)
 
-        help_label = Gtk.Label()
-        help_url = "https://replicate.com/account/api-tokens"
-        help_text = _('Get your API key from <a href="{url}">Replicate</a>')
-        help_text = help_text.format(url=help_url)
-        help_label.set_markup(f"<small>{help_text}</small>")
-        help_label.set_halign(Gtk.Align.START)
-        help_label.set_line_wrap(True)
-        section_box.pack_start(help_label, False, False, 0)
+        self.api_key_help_label = Gtk.Label()
+        self.api_key_help_label.set_halign(Gtk.Align.START)
+        self.api_key_help_label.set_line_wrap(True)
+        section_box.pack_start(self.api_key_help_label, False, False, 0)
 
+        self.set_api_key_provider(REPLICATE, "")
         return section_box
 
     def _create_buttons_section(self):
@@ -467,16 +582,15 @@ class DreamPrompterUI:
         title_label.set_halign(Gtk.Align.START)
         section_box.pack_start(title_label, False, False, 0)
 
-        self.model_dropdown = Gtk.ComboBoxText()
+        self.model_dropdown = ModelPicker()
 
         available_models = get_models_for_context(self.has_image)
         sorted_models = sorted(
-            available_models.items(), key=lambda x: x[1].display_name
+            available_models.values(), key=lambda model: model.display_name
         )
 
-        for model_name, model in sorted_models:
-            display_text = f"{model.display_name}"
-            self.model_dropdown.append(model_name, display_text)
+        for model in sorted_models:
+            self.model_dropdown.append(model)
 
         section_box.pack_start(self.model_dropdown, False, False, 0)
 
@@ -486,14 +600,9 @@ class DreamPrompterUI:
         self.model_description_label.get_style_context().add_class("dim-label")
         section_box.pack_start(self.model_description_label, False, False, 0)
 
-        tree_model = self.model_dropdown.get_model()
-        if tree_model and len(tree_model) > 0:
-            self.model_dropdown.set_active(0)
-            first_model_id = self.model_dropdown.get_active_id()
-            if first_model_id:
-                model = get_model_by_name(first_model_id)
-                if model:
-                    self.update_model_description(model)
+        if sorted_models:
+            self.model_dropdown.set_active_id(sorted_models[0].name)
+            self.update_model_description(sorted_models[0])
 
         return section_box
 

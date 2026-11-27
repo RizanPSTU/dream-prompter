@@ -21,6 +21,7 @@ from . import (
     qwen_image_edit_plus,  # noqa: F401
     seedream,  # noqa: F401
     stable_diffusion_large_turbo,  # noqa: F401
+    venice,  # noqa: F401
 )
 
 

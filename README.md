@@ -1,6 +1,6 @@
 # Dream Prompter - GIMP Plugin
 
-Dream Prompter brings powerful AI models from Replicate directly into GIMP for intelligent image generation and editing. Choose from multiple advanced models including Flux 2 Pro, GPT Image 1.5, GPT Image 2, GPT Image 2.5 Sunburst, Grok Imagine Image 2, Imagen 4, Nano Banana, Nano Banana 2, Nano Banana Pro, Qwen Image 2 Pro, Qwen Image Edit 2511, Seedream 5 Pro, and Stable Diffusion 3.5 Large Turbo.
+Dream Prompter brings powerful AI models from Replicate and Venice AI directly into GIMP for intelligent image generation and editing. Choose from multiple advanced models including Flux 2 Pro, GPT Image 1.5, GPT Image 2, GPT Image 2.5 Sunburst, Grok Imagine Image 2, Imagen 4, Nano Banana, Nano Banana 2, Nano Banana Pro, Qwen Image 2 Pro, Qwen Image Edit 2511, Seedream 5 Pro, and Stable Diffusion 3.5 Large Turbo.
 
 ![Dream Prompter](screenshots/dream-prompter.png)
 
@@ -22,13 +22,9 @@ Dream Prompter brings powerful AI models from Replicate directly into GIMP for i
 
 - **GIMP 3.0+**
 - **Python 3.10+** (bundled with GIMP 3)
-- **Replicate API key** (paid account required)
+- **Replicate API key** and/or **Venice AI API key** (paid accounts required)
 
-Install the required Python library:
-
-```bash
-pip install replicate
-```
+No extra Python packages are needed: the plugin talks to both services with Python's standard library.
 
 ### Quick Install
 
@@ -150,98 +146,18 @@ yay -S dream-prompter
 ```bash
 git clone https://github.com/zquestz/dream-prompter.git
 cd dream-prompter
-pip install replicate
 python3 scripts/build-translations.py # optional, defaults to English
 # Replace ~/.config/GIMP with ~/snap/gimp/current/GIMP if you installed GIMP via Snap
 ln -s $(pwd) ~/.config/GIMP/<version>/plug-ins/dream-prompter
 ```
 
-### Python Dependencies Note
-
-**Important**: Use the same Python that GIMP uses. If `pip install replicate` doesn't work:
-
-```bash
-# System-wide installation
-sudo pip install replicate
-
-# User installation (recommended)
-pip install --user replicate
-
-# Ensure Python 3
-pip3 install replicate
-```
-
-#### macOS Instructions
-
-If you get the **"replicate not installed"** error on macOS:
-
-1. **Locate GIMP's Python** by opening the Python Console: `Filters → Development → Python-Fu`
-2. **Run this command** in the console:
-
-   ```python
-   import sys; print(sys.executable)
-   ```
-
-   You should see something like:
-
-   ```
-   /Applications/GIMP.app/Contents/MacOS/python3
-   ```
-
-3. **Install replicate using GIMP's Python** from Terminal:
-
-   ```bash
-   # Change to GIMP's Python directory
-   cd /Applications/GIMP.app/Contents/MacOS
-
-   # Ensure pip is installed
-   ./python3 -m ensurepip
-
-   # Install replicate
-   ./python3 -m pip install replicate
-   ```
-
-#### Windows Instructions
-
-If you get the **"replicate not installed"** error on Windows:
-
-1. **Locate GIMP's Python** by opening the Python Console: `Filters → Development → Python-Fu`
-2. **Run this command** in the console:
-
-   ```python
-   import sys; print(sys.executable)
-   ```
-
-   You should see something like:
-
-   ```
-   C:\Users\quest\AppData\Local\Programs\GIMP 3\bin\pythonw.exe
-   ```
-
-3. **Install replicate using GIMP's Python** from Command Prompt or PowerShell:
-
-   ```cmd
-   # First make sure we can adjust the python installation
-   cd C:\Users\quest\AppData\Local\Programs\"GIMP 3"\lib\python3.12\
-   mv EXTERNALLY-MANAGED EXTERNALLY-MANAGED.bak
-
-   # Change to GIMP's bin directory
-   cd C:\Users\quest\AppData\Local\Programs\"GIMP 3"\bin
-
-   # Ensure pip is installed
-   python.exe -m ensurepip
-
-   # Install replicate
-   python.exe -m pip install replicate --only-binary=:all:
-   ```
-
-**Note**: You may need to run Command Prompt or PowerShell as Administrator if you encounter permission errors.
-
 ## Getting Your API Key
 
-1. **Visit [Replicate](https://replicate.com/)**
+1. **Visit [Replicate](https://replicate.com/account/api-tokens)** or **[Venice AI](https://venice.ai/settings/api/keys)**
 2. **Generate an API key**
 3. **Keep your key secure and monitor usage/costs**
+
+The API key field follows the selected model's provider, and each provider's key is saved separately.
 
 ### Available AI Models
 
@@ -352,10 +268,19 @@ The limits below describe plugin support. File-size caps are plugin limits per r
 - **Formats**: PNG, JPEG, WebP
 - **Special Features**: High-resolution generation, fast inference, fewer steps required
 
+**Venice AI models** (listed as "… (Venice AI)") - run on [Venice AI](https://venice.ai/) with a Venice API key; no extra Python packages required:
+
+- **Generation and editing**: Nano Banana Pro, GPT Image 2, GPT Image 2.5 Sunburst, Grok Imagine Image 2, Qwen Image 2 Pro, Seedream 5 Pro, Seedream 5.5, Flux 2 Max
+- **Generation only**: Z-Image Turbo (private)
+- **Editing only**: FireRed Image Edit (private)
+- **Reference Images**: Not supported; editing sends only the current image or selection, and the result keeps its proportions
+- **Small Selections**: Venice needs at least 65,536 pixels (256×256), so smaller selections are scaled up before sending and the result is scaled back to fit
+- **Settings**: Aspect ratio (or width/height), resolution, quality, number of images (1-4), and safe mode, depending on the model
+
 ### Cost Considerations
 
 - Each image generation/edit counts toward your API usage
-- Monitor your usage at [Replicate](https://replicate.com/) to avoid unexpected charges
+- Monitor your usage at [Replicate](https://replicate.com/) or [Venice AI](https://venice.ai/settings/api) to avoid unexpected charges
 
 ## Usage
 
@@ -363,9 +288,9 @@ The limits below describe plugin support. File-size caps are plugin limits per r
 
 1. **Open an image in GIMP** (for editing) or create a new document (for generation)
 2. **Launch Dream Prompter**: `Filters → AI → Dream Prompter...`
-3. **Enter your API key** (saved automatically for future use)
-4. **Choose your AI model**: Select from available models in the dropdown
+3. **Choose your AI model**: Select from available models in the dropdown. It lists each model's modes (Generate, Edit, or both), its arena.ai quality rating, and its approximate price per image
    - **Note**: Available models will vary based on whether an image is open (edit-capable models) or not (generation-capable models)
+4. **Enter your API key** for the model's provider (saved automatically for future use)
 5. **Select mode**:
    - **Edit Mode**: Transform the current layer (requires edit-capable model and open image)
    - **Generate Mode**: Create a new image (requires generation-capable model)
@@ -451,7 +376,7 @@ The plugin is organized into focused modules with a clean model-driven architect
 - **`dialog_gtk.py`** - GTK user interface components
 - **`dialog_events.py`** - Event handling and user interactions
 - **`dialog_threads.py`** - Background processing and threading
-- **`api.py`** - Replicate API integration
+- **`api.py`** - Replicate and Venice AI API integration
 - **`integrator.py`** - GIMP-specific operations
 - **`image_validation.py`** - Shared request and image-upload validation
 - **`model_settings.py`** - Model parameter management utilities
@@ -526,7 +451,7 @@ Declare `max_file_size_mb` as a per-reference-file limit in MiB and `max_referen
 
 ### Offline Tests
 
-Run from the repository root using the same Python environment as GIMP, with the plugin's dependencies installed. Replace `python3` or `python.exe` below with GIMP's Python executable path when needed. Input validation tests do not require image codecs.
+Run from the repository root using the same Python environment as GIMP. Replace `python3` or `python.exe` below with GIMP's Python executable path when needed. Input validation tests do not require image codecs.
 
 On Linux/macOS (POSIX shell):
 
@@ -541,16 +466,11 @@ $env:LANGUAGE = "en"
 python.exe -m unittest discover -s tests -v
 ```
 
-These tests cover every registered model, content-based MIME detection, arbitrary filenames, reference-file size and count boundaries, exported edit data, stream cleanup, and reference-selection behavior. Replicate SDK upload metadata and data-URI encoding are exercised with the network boundary mocked. GIMP exports are mocked; no paid predictions run. In-GIMP creation, whole-image editing, and selection editing remain manual smoke tests.
+These tests cover every registered model, content-based MIME detection, arbitrary filenames, reference-file size and count boundaries, exported edit data, stream cleanup, and reference-selection behavior. Replicate uploads, data URIs, and the prediction lifecycle (polling, cancelling, failures), plus Venice requests, are exercised with the network boundary mocked. GIMP exports are mocked; no paid predictions run. In-GIMP creation, whole-image editing, and selection editing remain manual smoke tests.
 
 ## Troubleshooting
 
 ### Common Issues
-
-**"replicate not installed" warning**
-
-- Install with: `pip install replicate`
-- Ensure you're using GIMP's Python environment
 
 **Plugin doesn't appear in menu**
 
@@ -560,8 +480,8 @@ These tests cover every registered model, content-based MIME detection, arbitrar
 
 **API errors**
 
-- Verify your API key is correct
-- Check your quota at [Replicate](https://replicate.com/)
+- Verify your API key is correct for the selected model's provider
+- Check your quota at [Replicate](https://replicate.com/) or [Venice AI](https://venice.ai/settings/api)
 - Monitor costs to avoid unexpected charges
 
 **Interface problems**
@@ -616,4 +536,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Credits
 
-Built with Replicate's API providing access to multiple advanced AI models including Black Forest Labs' Flux 2 Pro, OpenAI's GPT Image 1.5, OpenAI's GPT Image 2, OpenAI's GPT Image 2.5 Sunburst, xAI's Grok Imagine Image 2, Google's Imagen 4, Google's Nano Banana, Google's Nano Banana 2, Google's Nano Banana Pro, Qwen's Image 2 Pro, Qwen's Image Edit 2511, ByteDance's Seedream 5 Pro, and Stability AI's Stable Diffusion 3.5 Large Turbo.
+Built with Replicate's and Venice AI's APIs providing access to multiple advanced AI models including Black Forest Labs' Flux 2 Pro, OpenAI's GPT Image 1.5, OpenAI's GPT Image 2, OpenAI's GPT Image 2.5 Sunburst, xAI's Grok Imagine Image 2, Google's Imagen 4, Google's Nano Banana, Google's Nano Banana 2, Google's Nano Banana Pro, Qwen's Image 2 Pro, Qwen's Image Edit 2511, ByteDance's Seedream 5 Pro, and Stability AI's Stable Diffusion 3.5 Large Turbo.

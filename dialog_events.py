@@ -8,6 +8,7 @@ from gi.repository import GLib, Gtk
 from dialog_threads import DreamPrompterThreads
 from i18n import _, ngettext
 from image_validation import InputValidationError, validate_request
+from models import REPLICATE, VENICE
 from models.factory import get_default_model, get_model_by_name
 from settings import load_settings, store_settings
 
@@ -37,6 +38,11 @@ class DreamPrompterEventHandler:
         )
 
         settings = load_settings()
+        # Keys per provider; the entry shows the selected model's key
+        self.api_keys = {
+            p.settings_key: str(settings.get(p.settings_key) or "")
+            for p in (REPLICATE, VENICE)
+        }
         if self.ui.toggle_visibility_btn and self.ui.api_key_entry:
             is_visible = settings.get("api_key_visible", False)
             self.ui.toggle_visibility_btn.set_active(is_visible)
@@ -54,7 +60,7 @@ class DreamPrompterEventHandler:
                 if selected_model_name:
                     selected_model = get_model_by_name(selected_model_name)
                     if selected_model:
-                        self.model = selected_model
+                        self._set_model(selected_model)
 
             self.update_ui_limits()
             self.update_generate_button_state()
@@ -118,7 +124,11 @@ class DreamPrompterEventHandler:
         prompt_text = self.dialog.get_prompt()
 
         if not api_key:
-            self.show_error(_("Please enter your Replicate API key"))
+            self.show_error(
+                _("Please enter your {provider} API key").format(
+                    provider=self.model.provider.name
+                )
+            )
             return
 
         if not prompt_text:
@@ -140,8 +150,14 @@ class DreamPrompterEventHandler:
             return
         api_key_visible = self.dialog.get_api_key_visible()
         selected_model_name = self.ui.get_selected_model()
+        self.api_keys[self.model.provider.settings_key] = api_key
         store_settings(
-            api_key, mode, prompt_text, api_key_visible, selected_model_name
+            self.api_keys[REPLICATE.settings_key],
+            mode,
+            prompt_text,
+            api_key_visible,
+            selected_model_name,
+            venice_api_key=self.api_keys[VENICE.settings_key],
         )
 
         if self.ui.status_label:
@@ -168,7 +184,7 @@ class DreamPrompterEventHandler:
         if selected_model_name:
             new_model = get_model_by_name(selected_model_name)
             if new_model:
-                self.model = new_model
+                self._set_model(new_model)
                 self.update_ui_limits()
                 self.ui.update_model_description(new_model)
                 self.ui.update_model_settings_ui(new_model)
@@ -194,8 +210,10 @@ class DreamPrompterEventHandler:
         self.update_ui_limits()
         self.update_generate_button_state()
 
+        current_mode = self.dialog.get_current_mode()
+        if self.ui.model_dropdown:
+            self.ui.model_dropdown.show_mode(current_mode)
         if self.model:
-            current_mode = self.dialog.get_current_mode()
             self.ui.update_model_settings_ui(self.model, current_mode)
 
     def on_prompt_changed(self, _buffer):
@@ -370,3 +388,13 @@ class DreamPrompterEventHandler:
 
         markup = f"<small>{GLib.markup_escape_text(text)}</small>"
         self.ui.images_help_label.set_markup(markup)
+
+    def _set_model(self, model):
+        """Select a model, swapping in its provider's API key if needed"""
+        old = self.model.provider
+        if model.provider != old and self.ui.api_key_entry:
+            self.api_keys[old.settings_key] = self.dialog.get_api_key()
+            self.ui.set_api_key_provider(
+                model.provider, self.api_keys[model.provider.settings_key]
+            )
+        self.model = model
